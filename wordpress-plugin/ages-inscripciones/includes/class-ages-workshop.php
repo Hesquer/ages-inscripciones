@@ -48,6 +48,8 @@ class AGES_Workshop {
 		add_filter( 'default_checkout_billing_country', array( __CLASS__, 'filter_default_billing_country' ), 20, 2 );
 		add_filter( 'woocommerce_cart_needs_shipping_address', array( __CLASS__, 'filter_needs_shipping_address' ), 99 );
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'filter_enable_order_notes_field' ), 99 );
+		add_filter( 'woocommerce_checkout_privacy_policy_text', array( __CLASS__, 'filter_privacy_policy_text' ), 20 );
+		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'filter_order_button_text' ), 20 );
 		add_action( 'woocommerce_after_checkout_billing_form', array( __CLASS__, 'render_checkout_enrollment_fields' ), 20 );
 		add_action( 'woocommerce_checkout_process', array( __CLASS__, 'validate_checkout_enrollment_fields' ) );
 		add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'save_checkout_enrollment_meta' ), 20, 2 );
@@ -272,24 +274,27 @@ class AGES_Workshop {
 		ob_start();
 		?>
 		<div class="ages-wrap ages-landing">
-			<div class="ages-demo-banner" role="note">
-				<strong><?php esc_html_e( 'Aviso de demostración:', 'ages-inscripciones' ); ?></strong>
-				<?php esc_html_e( 'Demo pública del Hackatón México — utiliza datos ficticios y monto simbólico de $0.01 MXN real vía CoDi.', 'ages-inscripciones' ); ?>
-			</div>
+			<header class="ages-hero ages-hero--branded">
+				<div class="ages-hero-top">
+					<span class="ages-eyebrow"><?php esc_html_e( 'Hackatón México 2026 · Inscripciones Instantáneas con CoDi', 'ages-inscripciones' ); ?></span>
+					<span class="ages-hero-demo-pill"><?php esc_html_e( 'Demo pública · Datos ficticios · $0.01 MXN real', 'ages-inscripciones' ); ?></span>
+				</div>
+				<h1 class="ages-title"><?php echo esc_html( AGES_WORKSHOP_NAME ); ?></h1>
+				<p class="ages-subtitle">
+					<?php esc_html_e( 'Elige tu grupo, paga $0.01 MXN real vía QR o Notificación Push CoDi sin crear cuenta y recibe al instante tu folio único y pase imprimible.', 'ages-inscripciones' ); ?>
+				</p>
+				<div class="ages-hero-pills" aria-label="<?php esc_attr_e( 'Beneficios del registro con CoDi', 'ages-inscripciones' ); ?>">
+					<span class="ages-hero-pill"><?php esc_html_e( '✓ 0% comisión CoDi', 'ages-inscripciones' ); ?></span>
+					<span class="ages-hero-pill"><?php esc_html_e( '✓ Reserva temporal 10 min', 'ages-inscripciones' ); ?></span>
+					<span class="ages-hero-pill"><?php esc_html_e( '✓ Folio y kit confirmados al instante', 'ages-inscripciones' ); ?></span>
+				</div>
+			</header>
 
 			<?php if ( '' !== $error_message ) : ?>
 				<div class="ages-alert ages-alert--error" role="alert">
 					<?php echo esc_html( $error_message ); ?>
 				</div>
 			<?php endif; ?>
-
-			<header class="ages-hero">
-				<span class="ages-eyebrow"><?php esc_html_e( 'Edición Demo · Inscripciones Instantáneas con CoDi', 'ages-inscripciones' ); ?></span>
-				<h1 class="ages-title"><?php echo esc_html( AGES_WORKSHOP_NAME ); ?></h1>
-				<p class="ages-subtitle">
-					<?php esc_html_e( 'Reserva tu lugar en menos de un minuto sin crear cuenta de usuario. Al completar el pago simbólico de $0.01 MXN vía código QR o Notificación Push CoDi, recibirás al instante tu folio único y pase de inscripción imprimible.', 'ages-inscripciones' ); ?>
-				</p>
-			</header>
 
 			<div class="ages-groups-grid">
 				<?php foreach ( $defs as $code => $def ) : ?>
@@ -579,14 +584,14 @@ class AGES_Workshop {
 
 		if ( isset( $fields['billing']['billing_email'] ) ) {
 			$fields['billing']['billing_email']['required']    = false;
-			$fields['billing']['billing_email']['label']       = __( 'Correo electrónico (opcional / ficticio)', 'ages-inscripciones' );
+			$fields['billing']['billing_email']['label']       = __( 'Correo electrónico (ficticio)', 'ages-inscripciones' );
 			$fields['billing']['billing_email']['placeholder'] = 'familia.demo@ejemplo.mx';
 			$fields['billing']['billing_email']['priority']    = 10;
 		}
 
 		if ( isset( $fields['billing']['billing_phone'] ) ) {
 			$fields['billing']['billing_phone']['required']    = false;
-			$fields['billing']['billing_phone']['label']       = __( 'Teléfono de contacto (opcional)', 'ages-inscripciones' );
+			$fields['billing']['billing_phone']['label']       = __( 'Teléfono de contacto', 'ages-inscripciones' );
 			$fields['billing']['billing_phone']['placeholder'] = '5512345678';
 			$fields['billing']['billing_phone']['priority']    = 20;
 		}
@@ -668,6 +673,32 @@ class AGES_Workshop {
 	}
 
 	/**
+	 * Provide clean Spanish privacy notice on workshop checkout (avoiding mixed English defaults).
+	 *
+	 * @param string $text Existing WooCommerce privacy text.
+	 * @return string
+	 */
+	public static function filter_privacy_policy_text( string $text ): string {
+		if ( self::cart_has_workshop_product() ) {
+			return __( 'Demo pública del Hackatón México: usa únicamente datos ficticios. Al continuar, se generará un cobro real simbólico de $0.01 MXN vía CoDi.', 'ages-inscripciones' );
+		}
+		return $text;
+	}
+
+	/**
+	 * Customize primary checkout submit button copy for workshop CoDi enrollments.
+	 *
+	 * @param string $text Default button label.
+	 * @return string
+	 */
+	public static function filter_order_button_text( string $text ): string {
+		if ( self::cart_has_workshop_product() ) {
+			return __( 'Generar cobro CoDi ($0.01 MXN)', 'ages-inscripciones' );
+		}
+		return $text;
+	}
+
+	/**
 	 * Render custom Pequeños Inventores family/child fields inside Classic Checkout.
 	 *
 	 * @param WC_Checkout $checkout WooCommerce checkout instance.
@@ -690,7 +721,7 @@ class AGES_Workshop {
 					'type'        => 'text',
 					'class'       => array( 'form-row-wide' ),
 					'label'       => __( 'Nombre de padre/madre o tutor', 'ages-inscripciones' ),
-					'placeholder' => __( 'Ej. Sofía Hernández (dato ficticio)', 'ages-inscripciones' ),
+					'placeholder' => __( 'Ej. Sofía Hernández', 'ages-inscripciones' ),
 					'required'    => true,
 				),
 				$checkout instanceof WC_Checkout ? $checkout->get_value( 'ages_tutor_name' ) : ''
@@ -702,7 +733,7 @@ class AGES_Workshop {
 					'type'        => 'text',
 					'class'       => array( 'form-row-first' ),
 					'label'       => __( 'Nombre del pequeño inventor', 'ages-inscripciones' ),
-					'placeholder' => __( 'Ej. Mateo Hernández (dato ficticio)', 'ages-inscripciones' ),
+					'placeholder' => __( 'Ej. Mateo Hernández', 'ages-inscripciones' ),
 					'required'    => true,
 				),
 				$checkout instanceof WC_Checkout ? $checkout->get_value( 'ages_child_name' ) : ''
@@ -730,7 +761,7 @@ class AGES_Workshop {
 				array(
 					'type'        => 'textarea',
 					'class'       => array( 'form-row-wide' ),
-					'label'       => __( 'Alergias o notas (opcional)', 'ages-inscripciones' ),
+					'label'       => __( 'Alergias o notas', 'ages-inscripciones' ),
 					'placeholder' => __( 'Ej. Ninguna (dato ficticio)', 'ages-inscripciones' ),
 					'required'    => false,
 				),
