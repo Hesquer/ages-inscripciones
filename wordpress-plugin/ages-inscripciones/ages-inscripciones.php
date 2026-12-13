@@ -3,7 +3,7 @@
  * Plugin Name: AGES Inscripciones — Pequeños Inventores
  * Plugin URI: https://github.com/hector-esquer/ages-inscripciones
  * Description: Flujo de inscripción, reserva temporal sincronizada, folios atómicos, pase imprimible y tablero operativo en vivo para Pequeños Inventores sobre WooCommerce y la pasarela CoDi (Pey). Demo pública del Hackatón México sin afiliación oficial con Pey ni Banco de México.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Héctor Esquer
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AGES_INSCRIPCIONES_VERSION', '1.0.0' );
+define( 'AGES_INSCRIPCIONES_VERSION', '1.0.1' );
 define( 'AGES_INSCRIPCIONES_PLUGIN_FILE', __FILE__ );
 define( 'AGES_INSCRIPCIONES_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGES_INSCRIPCIONES_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

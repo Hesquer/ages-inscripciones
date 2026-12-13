@@ -2,8 +2,20 @@
 	'use strict';
 
 	var root = document.getElementById('ages-dashboard-root');
-	var config = window.agesDashboardConfig || null;
-	if (!root || !config || !config.restUrl) {
+	if (!root) {
+		return;
+	}
+
+	var rawConfig = window.agesDashboardConfig || {};
+	var config = {
+		restUrl: rawConfig.restUrl || root.getAttribute('data-rest-url') || '',
+		nonce: rawConfig.nonce || root.getAttribute('data-nonce') || '',
+		pollIntervalMs: rawConfig.pollIntervalMs || root.getAttribute('data-poll-ms') || 4000,
+		canManageOrders: typeof rawConfig.canManageOrders === 'boolean'
+			? rawConfig.canManageOrders
+			: (root.getAttribute('data-can-manage') === '1')
+	};
+	if (!config.restUrl) {
 		return;
 	}
 

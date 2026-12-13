@@ -46,20 +46,24 @@ class AGES_Dashboard {
 	 * @return void
 	 */
 	public static function register_assets() {
-		wp_register_style(
-			'ages-inscripciones',
-			AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
-			array(),
-			AGES_INSCRIPCIONES_VERSION
-		);
+		if ( ! wp_style_is( 'ages-inscripciones', 'registered' ) ) {
+			wp_register_style(
+				'ages-inscripciones',
+				AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
+				array(),
+				AGES_INSCRIPCIONES_VERSION
+			);
+		}
 
-		wp_register_script(
-			'ages-dashboard',
-			AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/js/ages-dashboard.js',
-			array(),
-			AGES_INSCRIPCIONES_VERSION,
-			true
-		);
+		if ( ! wp_script_is( 'ages-dashboard', 'registered' ) ) {
+			wp_register_script(
+				'ages-dashboard',
+				AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/js/ages-dashboard.js',
+				array(),
+				AGES_INSCRIPCIONES_VERSION,
+				true
+			);
+		}
 	}
 
 	/**
@@ -306,6 +310,7 @@ class AGES_Dashboard {
 	 * @return string HTML markup.
 	 */
 	public static function render_dashboard_shortcode(): string {
+		self::register_assets();
 		wp_enqueue_style( 'ages-inscripciones' );
 
 		$redirect_url = get_permalink() ?: home_url( '/tablero-ages/' );
@@ -364,21 +369,32 @@ class AGES_Dashboard {
 			return (string) ob_get_clean();
 		}
 
+		self::register_assets();
 		wp_enqueue_script( 'ages-dashboard' );
+		$rest_url          = esc_url_raw( rest_url( self::REST_NAMESPACE . self::REST_ROUTE ) );
+		$rest_nonce        = wp_create_nonce( 'wp_rest' );
+		$can_manage_orders = current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' );
 		wp_localize_script(
 			'ages-dashboard',
 			'agesDashboardConfig',
 			array(
-				'restUrl'         => esc_url_raw( rest_url( self::REST_NAMESPACE . self::REST_ROUTE ) ),
-				'nonce'           => wp_create_nonce( 'wp_rest' ),
+				'restUrl'         => $rest_url,
+				'nonce'           => $rest_nonce,
 				'pollIntervalMs'  => self::POLL_INTERVAL_MS,
-				'canManageOrders' => current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' ),
+				'canManageOrders' => $can_manage_orders,
 			)
 		);
 
 		ob_start();
 		?>
-		<div id="ages-dashboard-root" class="ages-wrap ages-dashboard">
+		<div
+			id="ages-dashboard-root"
+			class="ages-wrap ages-dashboard"
+			data-rest-url="<?php echo esc_url( $rest_url ); ?>"
+			data-nonce="<?php echo esc_attr( $rest_nonce ); ?>"
+			data-poll-ms="<?php echo esc_attr( (string) self::POLL_INTERVAL_MS ); ?>"
+			data-can-manage="<?php echo $can_manage_orders ? '1' : '0'; ?>"
+		>
 			<div class="ages-demo-banner" role="note">
 				<strong><?php esc_html_e( 'Tablero en vivo (Demo Hackatón):', 'ages-inscripciones' ); ?></strong>
 				<?php esc_html_e( 'Monitoreo operativo de inscripciones en Pequeños Inventores. Actualización automática cada 4 segundos.', 'ages-inscripciones' ); ?>
