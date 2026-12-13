@@ -48,7 +48,7 @@ class AGES_Workshop {
 		add_filter( 'default_checkout_billing_country', array( __CLASS__, 'filter_default_billing_country' ), 20, 2 );
 		add_filter( 'woocommerce_cart_needs_shipping_address', array( __CLASS__, 'filter_needs_shipping_address' ), 99 );
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'filter_enable_order_notes_field' ), 99 );
-		add_filter( 'woocommerce_checkout_privacy_policy_text', array( __CLASS__, 'filter_privacy_policy_text' ), 20 );
+		add_filter( 'woocommerce_get_privacy_policy_text', array( __CLASS__, 'filter_privacy_policy_text' ), 20, 2 );
 		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'filter_order_button_text' ), 20 );
 		add_action( 'woocommerce_after_checkout_billing_form', array( __CLASS__, 'render_checkout_enrollment_fields' ), 20 );
 		add_action( 'woocommerce_checkout_process', array( __CLASS__, 'validate_checkout_enrollment_fields' ) );
@@ -406,12 +406,9 @@ class AGES_Workshop {
 			</div>
 
 			<footer class="ages-landing-footer">
-				<p class="ages-disclaimer">
-					<?php esc_html_e( 'Integración independiente construida para el Hackatón México sobre WooCommerce y la pasarela CoDi (Pey). No representa afiliación oficial con Pey ni con Banco de México.', 'ages-inscripciones' ); ?>
-				</p>
 				<p class="ages-staff-link">
 					<a href="<?php echo esc_url( (string) $tablero_url ); ?>">
-						<?php esc_html_e( 'Ir al Tablero de Operaciones AGES (Personal y Revisores)', 'ages-inscripciones' ); ?>
+						<?php esc_html_e( 'Ir al Tablero de Operaciones AGES (Personal y Revisores) →', 'ages-inscripciones' ); ?>
 					</a>
 				</p>
 			</footer>
@@ -678,8 +675,8 @@ class AGES_Workshop {
 	 * @param string $text Existing WooCommerce privacy text.
 	 * @return string
 	 */
-	public static function filter_privacy_policy_text( string $text ): string {
-		if ( self::cart_has_workshop_product() ) {
+	public static function filter_privacy_policy_text( string $text, string $type = 'checkout' ): string {
+		if ( 'checkout' === $type && self::cart_has_workshop_product() ) {
 			return __( 'Demo pública del Hackatón México: usa únicamente datos ficticios. Al continuar, se generará un cobro real simbólico de $0.01 MXN vía CoDi.', 'ages-inscripciones' );
 		}
 		return $text;
