@@ -172,6 +172,9 @@ class AGES_Seeder {
 		update_option( 'woocommerce_enable_checkout_login_reminder', 'no' );
 		update_option( 'woocommerce_enable_signup_and_login_from_checkout', 'no' );
 		update_option( 'woocommerce_currency', 'MXN' );
+		if ( '' === trim( (string) get_option( 'woocommerce_default_country', '' ) ) ) {
+			update_option( 'woocommerce_default_country', 'MX' );
+		}
 	}
 
 	/**

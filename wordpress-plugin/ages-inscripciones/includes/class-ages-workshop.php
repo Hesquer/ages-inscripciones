@@ -44,6 +44,8 @@ class AGES_Workshop {
 		// Simplified Classic Checkout for workshop enrollments.
 		add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'render_checkout_demo_notice' ), 5 );
 		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'filter_checkout_fields' ), 99 );
+		add_filter( 'woocommerce_checkout_posted_data', array( __CLASS__, 'filter_checkout_posted_data' ), 20 );
+		add_filter( 'default_checkout_billing_country', array( __CLASS__, 'filter_default_billing_country' ), 20, 2 );
 		add_filter( 'woocommerce_cart_needs_shipping_address', array( __CLASS__, 'filter_needs_shipping_address' ), 99 );
 		add_filter( 'woocommerce_enable_order_notes_field', array( __CLASS__, 'filter_enable_order_notes_field' ), 99 );
 		add_action( 'woocommerce_after_checkout_billing_form', array( __CLASS__, 'render_checkout_enrollment_fields' ), 20 );
@@ -595,6 +597,48 @@ class AGES_Workshop {
 		}
 
 		return $fields;
+	}
+
+	/**
+	 * Resolve default country for simplified workshop checkouts before validation.
+	 *
+	 * @return string Two-letter ISO country code.
+	 */
+	protected static function resolve_default_country(): string {
+		$base = ( function_exists( 'WC' ) && WC()->countries ) ? (string) WC()->countries->get_base_country() : '';
+		return '' !== $base ? $base : 'MX';
+	}
+
+	/**
+	 * Ensure billing_country is populated in posted checkout data before WC_Checkout::validate_posted_data().
+	 *
+	 * Prevents WooCommerce 8.x/9.x from aborting guest checkout when billing_country is unset from the form.
+	 *
+	 * @param array|mixed $data Posted checkout data.
+	 * @return array
+	 */
+	public static function filter_checkout_posted_data( $data ): array {
+		if ( ! is_array( $data ) ) {
+			$data = array();
+		}
+		if ( self::cart_has_workshop_product() && empty( $data['billing_country'] ) ) {
+			$data['billing_country'] = self::resolve_default_country();
+		}
+		return $data;
+	}
+
+	/**
+	 * Provide a default billing_country for guest workshop sessions when customer location is empty.
+	 *
+	 * @param mixed $value Current default country value.
+	 * @param mixed $input Checkout field key.
+	 * @return mixed
+	 */
+	public static function filter_default_billing_country( $value, $input = '' ) {
+		if ( self::cart_has_workshop_product() && ( null === $value || '' === trim( (string) $value ) ) ) {
+			return self::resolve_default_country();
+		}
+		return $value;
 	}
 
 	/**

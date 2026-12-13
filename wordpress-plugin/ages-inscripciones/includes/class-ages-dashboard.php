@@ -235,7 +235,9 @@ class AGES_Dashboard {
 				$date_created = $order->get_date_created();
 				$created_ts   = $date_created instanceof WC_DateTime ? $date_created->getTimestamp() : $now;
 				$time_label   = function_exists( 'wp_date' ) ? wp_date( 'd/m H:i:s', $created_ts ) : gmdate( 'd/m H:i:s', $created_ts );
-				$admin_url    = $can_manage_order ? (string) $order->get_edit_order_url() : '';
+				$admin_url    = $can_manage_order
+					? esc_url_raw( html_entity_decode( (string) $order->get_edit_order_url(), ENT_QUOTES, 'UTF-8' ) )
+					: '';
 
 				$enrollments[] = array(
 					'orderId'           => absint( $order->get_id() ),

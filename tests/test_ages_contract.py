@@ -196,6 +196,7 @@ def test_seeder_defaults_pages_roles_and_classic_checkout() -> None:
         "ages_reviewer",
         "view_ages_dashboard",
         "woocommerce_hold_stock_minutes",
+        "woocommerce_default_country",
         "15",
         "0.01",
         "650",
@@ -251,13 +252,16 @@ def test_workshop_checkout_hooks_folios_and_task4_contract() -> None:
     ):
         assert field in workshop, f"Missing workshop field/meta: {field}"
 
-    # Task 4 hooks & filter contract
+    # Task 4 hooks & filter contract + WooCommerce pre-validation country defaults
     for hook in (
         "codi_gw_payment_confirmed",
         "codi_gw_payment_review_required",
         "woocommerce_order_status_processing",
         "codi_gw_order_status_response",
         "woocommerce_thankyou",
+        "woocommerce_checkout_posted_data",
+        "default_checkout_billing_country",
+        "get_base_country",
     ):
         assert hook in workshop, f"Missing hook integration: {hook}"
 
@@ -298,6 +302,8 @@ def test_dashboard_rest_security_headers_and_review_codes() -> None:
         "DUPLICATE_PAYMENT_ON_QR",
         "PAID_ON_CANCELLED_ORDER",
         "4000",
+        "html_entity_decode",
+        "esc_url_raw",
     ):
         assert expected in dashboard, f"Missing dashboard requirement: {expected}"
 
