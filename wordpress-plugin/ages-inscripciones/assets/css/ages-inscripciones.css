@@ -1,0 +1,660 @@
+.ages-wrap {
+	max-width: 1120px;
+	margin: 24px auto;
+	padding: 0 16px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	color: #1e293b;
+	box-sizing: border-box;
+}
+
+.ages-wrap *,
+.ages-wrap *::before,
+.ages-wrap *::after {
+	box-sizing: border-box;
+}
+
+.ages-demo-banner {
+	padding: 12px 16px;
+	margin-bottom: 20px;
+	border: 1px solid #bfdbfe;
+	border-left: 4px solid #1d4ed8;
+	border-radius: 8px;
+	background: #eff6ff;
+	color: #1e3a8a;
+	font-size: 0.95rem;
+}
+
+.ages-demo-banner p {
+	margin: 0 0 6px;
+}
+
+.ages-demo-banner p:last-child {
+	margin-bottom: 0;
+}
+
+.ages-checkout-summary {
+	font-weight: 600;
+}
+
+.ages-alert {
+	padding: 12px 16px;
+	margin-bottom: 18px;
+	border-radius: 8px;
+	font-size: 0.95rem;
+}
+
+.ages-alert--error {
+	border: 1px solid #fecaca;
+	border-left: 4px solid #b91c1c;
+	background: #fef2f2;
+	color: #7f1d1d;
+}
+
+.ages-alert--info {
+	border: 1px solid #bfdbfe;
+	border-left: 4px solid #2563eb;
+	background: #eff6ff;
+	color: #1e3a8a;
+}
+
+.ages-alert--warning {
+	border: 1px solid #fde68a;
+	border-left: 4px solid #b45309;
+	background: #fffbeb;
+	color: #78350f;
+}
+
+.ages-hero {
+	margin-bottom: 24px;
+}
+
+.ages-eyebrow {
+	display: inline-block;
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #1d4ed8;
+	margin-bottom: 6px;
+}
+
+.ages-title {
+	margin: 0 0 10px;
+	font-size: 1.85rem;
+	line-height: 1.2;
+	color: #0f172a;
+}
+
+.ages-subtitle {
+	margin: 0;
+	font-size: 1.02rem;
+	line-height: 1.55;
+	color: #475569;
+	max-width: 780px;
+}
+
+.ages-groups-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+	margin-bottom: 24px;
+}
+
+.ages-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 20px;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.ages-group-card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.ages-group-card-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.ages-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 0.82rem;
+	font-weight: 600;
+}
+
+.ages-badge--group {
+	background: #e0e7ff;
+	color: #3730a3;
+}
+
+.ages-badge--available {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.ages-badge--full {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.ages-group-title {
+	margin: 0;
+	font-size: 1.2rem;
+	color: #0f172a;
+}
+
+.ages-group-desc {
+	margin: 0;
+	font-size: 0.94rem;
+	color: #475569;
+	line-height: 1.5;
+}
+
+.ages-specs {
+	margin: 0;
+	padding: 12px;
+	border-radius: 8px;
+	background: #f8fafc;
+	display: grid;
+	gap: 8px;
+}
+
+.ages-spec-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 0.9rem;
+}
+
+.ages-spec-row dt {
+	font-weight: 600;
+	color: #475569;
+}
+
+.ages-spec-row dd {
+	margin: 0;
+	text-align: right;
+	color: #0f172a;
+	font-weight: 500;
+}
+
+.ages-progress-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ages-progress-track {
+	width: 100%;
+	height: 10px;
+	border-radius: 999px;
+	background: #e2e8f0;
+	overflow: hidden;
+}
+
+.ages-progress-fill {
+	height: 100%;
+	background: #16a34a;
+	transition: width 0.25s ease;
+}
+
+.ages-progress-caption {
+	font-size: 0.82rem;
+	color: #64748b;
+}
+
+.ages-price-box {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding-top: 6px;
+}
+
+.ages-price-ref {
+	color: #94a3b8;
+	font-size: 0.95rem;
+}
+
+.ages-price-demo {
+	color: #15803d;
+	font-size: 1.4rem;
+}
+
+.ages-price-tag {
+	font-size: 0.82rem;
+	color: #1e40af;
+	font-weight: 600;
+}
+
+.ages-card-actions {
+	margin-top: auto;
+}
+
+.ages-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px 18px;
+	border-radius: 8px;
+	font-size: 0.95rem;
+	font-weight: 600;
+	text-decoration: none;
+	border: 1px solid transparent;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ages-btn--primary {
+	width: 100%;
+	background: #1d4ed8;
+	color: #ffffff;
+}
+
+.ages-btn--primary:hover {
+	background: #1e40af;
+	color: #ffffff;
+}
+
+.ages-btn--secondary {
+	background: #ffffff;
+	color: #1e293b;
+	border-color: #cbd5e1;
+}
+
+.ages-btn--secondary:hover {
+	background: #f8fafc;
+}
+
+.ages-btn--ghost {
+	background: transparent;
+	color: #1d4ed8;
+	border-color: #bfdbfe;
+}
+
+.ages-btn--disabled {
+	width: 100%;
+	background: #e2e8f0;
+	color: #64748b;
+	cursor: not-allowed;
+}
+
+.ages-landing-footer {
+	border-top: 1px solid #e2e8f0;
+	padding-top: 14px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 0.85rem;
+	color: #64748b;
+}
+
+.ages-disclaimer,
+.ages-staff-link {
+	margin: 0;
+}
+
+/* Checkout Enrollment Section */
+.ages-checkout-section {
+	margin-top: 18px;
+	padding: 16px;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	background: #f8fafc;
+}
+
+.ages-checkout-section h3 {
+	margin: 0 0 6px;
+	font-size: 1.1rem;
+}
+
+.ages-checkout-hint {
+	margin: 0 0 12px;
+	font-size: 0.9rem;
+	color: #475569;
+}
+
+/* Thank-You Enrollment Pass */
+.ages-thankyou-section {
+	max-width: 620px;
+	margin: 20px 0;
+	padding: 0;
+}
+
+.ages-pass-card {
+	border: 2px solid #16a34a;
+	border-radius: 12px;
+	padding: 20px;
+	background: #ffffff;
+	box-shadow: 0 4px 14px rgba(22, 163, 74, 0.08);
+}
+
+.ages-pass-header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+	padding-bottom: 14px;
+	margin-bottom: 14px;
+	border-bottom: 1px dashed #cbd5e1;
+}
+
+.ages-pass-title {
+	margin: 0;
+	font-size: 1.2rem;
+	color: #0f172a;
+}
+
+.ages-pass-folio-box {
+	text-align: right;
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: #dcfce7;
+	color: #166534;
+}
+
+.ages-pass-folio-label {
+	display: block;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	font-weight: 700;
+}
+
+.ages-pass-folio-code {
+	font-size: 1.1rem;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.ages-pass-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+	margin: 0 0 18px;
+}
+
+.ages-pass-item dt {
+	font-size: 0.78rem;
+	color: #64748b;
+	text-transform: uppercase;
+	font-weight: 600;
+}
+
+.ages-pass-item dd {
+	margin: 2px 0 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.ages-pass-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.ages-pass-actions .ages-btn--primary {
+	width: auto;
+}
+
+/* Login Gate & Operations Dashboard */
+.ages-login-card {
+	max-width: 480px;
+	margin: 24px auto;
+}
+
+.ages-login-note {
+	color: #475569;
+	font-size: 0.94rem;
+}
+
+.ages-dashboard-header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 14px;
+	margin-bottom: 20px;
+}
+
+.ages-dashboard-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.ages-live-pill {
+	display: inline-block;
+	padding: 5px 12px;
+	border-radius: 999px;
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+.ages-live-pill--ok {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.ages-live-pill--busy {
+	background: #e0f2fe;
+	color: #075985;
+}
+
+.ages-live-pill--err {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.ages-last-updated {
+	font-size: 0.85rem;
+	color: #64748b;
+}
+
+.ages-review-banner {
+	margin-bottom: 20px;
+	padding: 16px;
+	border: 1px solid #fca5a5;
+	border-left: 5px solid #dc2626;
+	border-radius: 10px;
+	background: #fef2f2;
+	color: #7f1d1d;
+}
+
+.ages-review-banner-title {
+	margin: 0 0 10px;
+	font-size: 1.05rem;
+}
+
+.ages-review-list {
+	margin: 0;
+	padding-left: 18px;
+	display: grid;
+	gap: 6px;
+}
+
+.ages-reason-code {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #fee2e2;
+	color: #991b1b;
+	font-size: 0.82rem;
+}
+
+.ages-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 16px;
+	margin-bottom: 20px;
+}
+
+.ages-kpi-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.ages-kpi-card--alert {
+	border-color: #fecaca;
+	background: #fffafa;
+}
+
+.ages-kpi-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.ages-kpi-head h2 {
+	margin: 0;
+	font-size: 0.98rem;
+	color: #334155;
+}
+
+.ages-kpi-fraction,
+.ages-kpi-big {
+	font-size: 1.35rem;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.ages-kpi-sub {
+	margin: 0;
+	font-size: 0.85rem;
+	color: #475569;
+}
+
+.ages-table-card {
+	padding: 18px;
+}
+
+.ages-table-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.ages-table-head h2 {
+	margin: 0;
+	font-size: 1.1rem;
+}
+
+.ages-muted {
+	font-size: 0.85rem;
+	color: #64748b;
+}
+
+.ages-table-scroll {
+	overflow-x: auto;
+}
+
+.ages-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.88rem;
+}
+
+.ages-table th,
+.ages-table td {
+	text-align: left;
+	padding: 10px 8px;
+	border-bottom: 1px solid #e2e8f0;
+	vertical-align: top;
+}
+
+.ages-table th {
+	font-weight: 700;
+	color: #475569;
+	background: #f8fafc;
+	white-space: nowrap;
+}
+
+.ages-table-empty {
+	text-align: center;
+	color: #64748b;
+	padding: 20px 8px;
+}
+
+.ages-row-review {
+	background: #fff5f5;
+}
+
+.ages-folio-cell,
+.ages-mono {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.84rem;
+}
+
+.ages-family-child {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.ages-family-tutor {
+	font-size: 0.82rem;
+	color: #64748b;
+}
+
+.ages-status-badge {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 0.78rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ages-status-badge--confirmed {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.ages-status-badge--pending {
+	background: #dbeafe;
+	color: #1e40af;
+}
+
+.ages-status-badge--review {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.ages-status-badge--expired {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+.ages-review-subnote {
+	margin-top: 4px;
+	font-size: 0.78rem;
+	color: #991b1b;
+}
+
+.ages-inline-link {
+	color: #1d4ed8;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+@media print {
+	.no-print {
+		display: none !important;
+	}
+	.ages-pass-card {
+		border-color: #0f172a;
+		box-shadow: none;
+	}
+}
