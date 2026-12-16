@@ -68,18 +68,9 @@ body.admin-bar .ages-topbar {
 }
 
 .ages-brand-mark {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 	width: 36px;
 	height: 36px;
-	border-radius: 10px;
-	background: linear-gradient(135deg, #1d4ed8 0%, #3730a3 100%);
-	color: #ffffff;
-	font-weight: 800;
-	font-size: 0.9rem;
-	letter-spacing: -0.02em;
-	box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+	filter: drop-shadow(0 2px 4px #1d4ed82b);
 }
 
 .ages-brand-text {
@@ -179,28 +170,20 @@ body.admin-bar .ages-topbar {
 	box-sizing: border-box;
 }
 
-.ages-demo-banner {
-	padding: 12px 16px;
+.ages-checkout-banner {
+	padding: 12px 18px;
 	margin-bottom: 18px;
-	border: 1px solid #bfdbfe;
-	border-left: 4px solid #1d4ed8;
-	border-radius: 10px;
-	background: #eff6ff;
-	color: #1e3a8a;
-	font-size: 0.92rem;
+	border-radius: 12px;
+	background: #fff;
+	color: #102c53;
+	font-size: .95rem;
 	line-height: 1.45;
 }
 
-.ages-demo-banner p {
-	margin: 0 0 6px;
-}
-
-.ages-demo-banner p:last-child {
-	margin-bottom: 0;
-}
-
-.ages-checkout-summary {
-	font-weight: 600;
+.ages-checkout-banner p {
+	margin: 4px 0 0;
+	color: #475569;
+	font-size: .875rem;
 }
 
 .ages-alert {
@@ -231,26 +214,575 @@ body.admin-bar .ages-topbar {
 	color: #78350f;
 }
 
-/* 3. Landing Hero & Workshop Group Cards */
+/* 3. Workshop landing — city and time of day */
+body.ages-page-landing {
+	background: #b1def5;
+	--ages-nav-height: 62px;
+}
+
+body.ages-page-landing main.wp-block-group {
+	padding: 0 !important;
+}
+
+body.ages-page-landing .entry-content {
+	margin: 0 !important;
+	padding-inline: 0 !important;
+}
+
+body.ages-page-landing main > .wp-block-group {
+	margin-block: 0 !important;
+}
+
+.ages-checkout-city,
+.ages-landing {
+	--travel: 1.85s;
+	--glide: cubic-bezier(.37, 0, .28, 1);
+	--dawn: 0;
+	--night: 0;
+	--lights: 0;
+	--hero-ink: #102c53;
+	isolation: isolate;
+	margin: 0 auto;
+	padding: 134px 0 24px;
+	line-height: 1.4;
+}
+
+.ages-landing.ages-crossing {
+	--travel: 2.8s;
+}
+
+.ages-checkout-city[data-scene="morning"],
+.ages-landing[data-scene="morning"] {
+	--dawn: 1;
+}
+
+.ages-checkout-city[data-scene="evening"],
+.ages-landing[data-scene="evening"] {
+	--night: 1;
+	--hero-ink: #fff;
+}
+
+.ages-checkout-city[data-scene="evening"],
+.ages-landing.ages-lit[data-scene="evening"] {
+	--lights: 1;
+}
+
+.ages-city-svg {
+	position: fixed;
+	top: var(--ages-nav-height, 0);
+	left: 0;
+	width: 100%;
+	height: max(690px, calc(100svh - var(--ages-nav-height, 0px)));
+	z-index: -1;
+	pointer-events: none;
+	background: #a8e1ff;
+}
+
+/* The sky and city move together. The browser interpolates from the current
+   position, even when the pointer changes direction during a crossing. */
+.ages-landing.ages-ready .ages-city-svg :is(
+	.ages-night, .ages-morning, .ages-stars, .ages-horizon,
+	.ages-clouds, .ages-clouds > use, .ages-skyline-back, .ages-skyline-front,
+	.ages-drone, .ages-orbit
+) {
+	transition: transform var(--travel) var(--glide), opacity var(--travel) ease-in-out;
+}
+
+.ages-landing.ages-ready .ages-city-svg .ages-night:is(.ages-windows, .ages-bloom, .ages-robot-lights, .ages-panel-glow) {
+	transition: opacity .25s ease;
+}
+
+.ages-night {
+	opacity: var(--lights);
+}
+
+.ages-sky .ages-night,
+.ages-sun .ages-night,
+.ages-city-svg > .ages-night {
+	opacity: var(--night);
+}
+
+.ages-morning {
+	opacity: var(--dawn);
+}
+
+.ages-dawn-sky {
+	transform: translateX(calc(24% * var(--dawn)));
+}
+
+.ages-stars {
+	opacity: .85;
+	transform: translateX(calc(-15% * var(--night)));
+	mask-image: radial-gradient(ellipse 35% 45% at 50% 32%, transparent 60%, black);
+}
+
+.ages-horizon {
+	transform-origin: right center;
+	transform: scaleX(calc(1.8 - .8 * var(--night)));
+}
+
+.ages-sun {
+	offset-rotate: 0deg;
+	offset-anchor: 0 0;
+	offset-distance: var(--noon);
+}
+
+.ages-sun:not([style]) {
+	transform: translate(50%, 57px);
+}
+
+.ages-ready .ages-sun {
+	transition: offset-distance var(--travel) var(--glide);
+}
+
+[data-scene="morning"] .ages-sun { offset-distance: 0%; }
+[data-scene="evening"] .ages-sun { offset-distance: 100%; }
+
+.ages-orbit {
+	transform: scale(calc(1 - .07 * var(--dawn) + .35 * var(--night)));
+}
+
+.ages-rover { transform-origin: 0 93%; }
+.ages-flyer { transform-origin: 100% 93%; }
+
+.ages-drone {
+	transform-origin: 78% 18.5%;
+	transform: translate(calc(12% * var(--night) - 1% * var(--dawn)), calc(-6% * var(--night) - 12px * var(--dawn)));
+}
+
+.ages-clouds {
+	color: white;
+	opacity: calc(.85 - .72 * var(--night));
+	transform: translateX(calc(9% * var(--dawn) - 10% * var(--night)));
+}
+
+.ages-clouds > :first-child {
+	opacity: calc(1 - .75 * var(--dawn));
+}
+
+.ages-skyline-back {
+	opacity: calc(1 - .56 * var(--night));
+	transform: translateX(calc(2% * var(--night) - 2% * var(--dawn))) scaleX(1.05);
+	transform-origin: center;
+}
+
+.ages-skyline-front {
+	opacity: calc(1 - .1 * var(--dawn));
+}
+
+.ages-city-svg .ages-hover-drone {
+	animation: ages-bob 3.6s ease-in-out infinite alternate;
+}
+
+.ages-city-svg .ages-hover-bot {
+	animation: ages-bob 2.6s ease-in-out infinite alternate-reverse;
+}
+
+.ages-city-svg .ages-propeller {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ages-spin .38s ease-in-out infinite alternate;
+}
+
+.ages-city-svg .ages-clouds {
+	animation: ages-drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes ages-bob {
+	from { translate: 0 -6px; }
+	to { translate: 0 7px; }
+}
+
+@keyframes ages-spin {
+	from { scale: 1 1; }
+	to { scale: -1 1; }
+}
+
+@keyframes ages-drift {
+	from { translate: -2% 0; }
+	to { translate: 2% 0; }
+}
+
+.ages-windows,
+.ages-bloom {
+	filter: drop-shadow(0 0 5px #fbbf24);
+}
+
+.ages-robot-lights {
+	color: #60edff;
+	filter: drop-shadow(0 0 5px #38bdf8);
+}
+
+.ages-panel-glow {
+	filter: drop-shadow(0 0 2px #22d3ee);
+}
+
 .ages-hero {
-	margin-bottom: 20px;
+	position: relative;
+	color: var(--hero-ink);
+	text-align: center;
+	margin: 0 auto 26px;
+	padding-inline: 12px;
 }
 
-.ages-hero--branded {
-	padding: 24px 28px;
-	border-radius: 16px;
-	background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
-	color: #ffffff;
-	box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+.ages-ready .ages-hero, .ages-ready .ages-hero::before {
+	transition: color var(--travel) steps(2, jump-none);
 }
 
-.ages-hero-top {
+.ages-hero::before {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+	z-index: -1;
+	inset: -40px 0 14px;
+	color: rgb(225 246 255 / .18);
+	background: radial-gradient(ellipse closest-side, currentColor 65%, transparent);
+}
+
+[data-scene="evening"] .ages-hero::before {
+	color: rgb(15 23 42 / .2);
+}
+.ages-hero .ages-title {
+	margin: 0;
+	color: inherit;
+	font: 850 clamp(40px, 4.4vw, 68px)/1.1 "Inter", "Segoe UI", sans-serif;
+	letter-spacing: -.055em;
+}
+
+.ages-hero .ages-subtitle {
+	margin: 10px auto 18px;
+	font-size: clamp(16px, 1.28vw, 20px);
+	font-weight: 550;
+	color: inherit;
+	text-wrap: balance;
+}
+
+.ages-group-card svg {
+	width: 19px;
+	height: 19px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	flex-shrink: 0;
+}
+
+.ages-landing :focus-visible {
+	outline: 3px solid #0d347d;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 6px white;
+}
+
+/* Two glass panels leave the foreground robots visible on both sides. */
+.ages-groups-grid,
+.ages-landing-footer,
+.ages-landing .ages-alert {
+	width: min(62vw, 888px);
+	margin-inline: auto;
+}
+
+.ages-groups-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.ages-landing .ages-group-card {
+	--accent: #1853d2;
+	--tint: #e7f1ff;
 	display: flex;
-	flex-wrap: wrap;
+	flex-direction: column;
+	gap: 17px;
+	padding: clamp(18px, 1.8vw, 28px);
+	/* A painted tint keeps moving SVG layers out of the cards' blur pass. */
+	background: linear-gradient(135deg, rgba(255, 255, 255, .99), rgba(250, 252, 255, .97));
+	border: 2px solid white;
+	border-radius: 24px;
+	box-shadow: 0 12px 30px #172c5a20, 0 3px 5px #172c5a0d;
+	transition: transform .25s ease;
+}
+
+.ages-group-card[data-ages-group="B"] {
+	--accent: #6338c8;
+	--tint: #eee9ff;
+}
+
+.ages-group-card:is(:hover, :focus-within) {
+	border-color: var(--accent);
+	transform: translateY(-2px);
+}
+
+.ages-group-card-head {
+	display: flex;
+	gap: 12px;
 	align-items: center;
-	justify-content: space-between;
-	gap: 8px 14px;
-	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.ages-shift-icon {
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	border-radius: 16px;
+	background: #fff0cc;
+	color: #e68204;
+}
+
+.ages-shift-icon svg {
+	width: 30px;
+	height: 30px;
+}
+
+[data-ages-group="B"] .ages-shift-icon {
+	background: var(--tint);
+	color: var(--accent);
+}
+
+.ages-group-title {
+	margin: 0;
+	font: 800 26px/1.2 "Inter", "Segoe UI", sans-serif;
+	color: #112a50;
+	letter-spacing: -.04em;
+}
+
+.ages-group-title small {
+	display: block;
+	margin-top: 3px;
+	font-size: 14px;
+	font-weight: 550;
+	letter-spacing: 0;
+	color: #44546b;
+}
+
+.ages-group-card .ages-badge {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	padding: 6px 10px;
+	border-radius: 24px;
+	font-size: 12px;
+	font-weight: 700;
+	color: #086048;
+	background: #ddf9ec;
+}
+
+.ages-group-card .ages-badge::before {
+	content: "";
+	background: #109565;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+}
+
+.ages-group-card .ages-badge--full {
+	color: #932222;
+	background: #ffe1df;
+}
+
+.ages-group-card .ages-badge--full::before {
+	background: currentColor;
+}
+
+.ages-specs {
+	display: grid;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 16px;
+	border-top: 1px solid #d8e3ef;
+}
+
+.ages-specs p {
+	margin: 0;
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	font-size: 14px;
+	font-weight: 500;
+	color: #2d4360;
+}
+
+.ages-specs svg {
+	color: var(--accent);
+}
+
+.ages-specs p:first-child {
+	font-weight: 700;
+}
+
+.ages-progress-wrap {
+	display: grid;
+	gap: 6px;
+}
+
+.ages-group-card .ages-progress-track {
+	height: 7px;
+	background: #e1eaf5;
+}
+
+.ages-group-card .ages-progress-fill {
+	background: var(--accent);
+}
+
+.ages-price-box {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 9px;
+}
+
+.ages-price-demo {
+	color: #112a50;
+	font-size: 24px;
+	font-weight: 800;
+	letter-spacing: -.035em;
+}
+
+.ages-price-tag {
+	font-size: 12px;
+	color: var(--accent);
+	font-weight: 650;
+	background: var(--tint);
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.ages-group-card .ages-btn {
+	gap: 12px;
+	min-height: 50px;
+	border-radius: 13px;
+	font-size: 16px;
+	letter-spacing: -.01em;
+	text-decoration: none;
+}
+
+.ages-group-card .ages-btn--primary {
+	color: white;
+	background: var(--accent);
+	box-shadow: 0 4px 0 color-mix(in srgb, var(--accent), black 24%);
+}
+
+.ages-group-card .ages-btn--primary:hover {
+	background: color-mix(in srgb, var(--accent), black 14%);
+}
+
+.ages-group-card .ages-btn--disabled {
+	color: #465572;
+}
+
+.ages-landing-footer {
+	background: rgba(255,255,255,.93);
+	color: #29405f;
+	border-radius: 16px;
+	padding: 12px 16px;
+	margin-top: 20px;
+	text-align: center;
+	font-size: 14px;
+}
+
+.ages-landing-footer p {
+	margin: 0;
+	text-wrap: balance;
+}
+
+body.ages-page-landing .ages-app-footer {
+	position: relative;
+	margin-top: 0;
+}
+
+@media (max-width: 1240px) {
+	.ages-groups-grid, .ages-landing-footer, .ages-landing .ages-alert {
+		width: min(78vw, 780px);
+	}
+	.ages-groups-grid { gap: 16px; }
+	.ages-group-card-head { gap: 8px; }
+	.ages-shift-icon { width: 42px; height: 42px; }
+	.ages-group-title { font-size: 22px; }
+	.ages-rover, .ages-flyer { transform: scale(.63); }
+}
+
+@media (min-width: 961px) and (max-width: 1050px) {
+	.ages-rover, .ages-flyer { transform: scale(.56); }
+}
+
+@media (max-width: 960px) {
+	body:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) { --ages-nav-height: 60px; }
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-topbar-inner {
+		height: var(--ages-nav-height);
+		box-sizing: border-box;
+		padding: 0 16px;
+		gap: 4px;
+	}
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-codi-pill,
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-nav-link.is-active { display: none; }
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-nav-link { padding: 8px 4px; font-size: 13px; }
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-brand-text strong { font-size: 14px; }
+	:is(.ages-page-landing, .ages-page-dashboard, .ages-page-checkout:has(.ages-checkout-city)) .ages-brand-text small { font-size: 12px; }
+	body.ages-page-landing .ages-landing { padding-top: 86px; }
+	.ages-hero { margin-bottom: 145px; }
+	.ages-hero .ages-title { font-size: clamp(26px, 8vw, 42px); }
+	.ages-hero .ages-subtitle { font-size: 15px; margin: 8px auto 12px; }
+	.ages-city-svg {
+		height: 375px;
+		position: absolute;
+		top: 0;
+	}
+	.ages-landing {
+		position: relative;
+		background: #b1def5;
+		transition: background-color var(--travel) ease-in-out;
+	}
+	.ages-landing[data-scene="evening"] { background: #343b71; }
+	.ages-stars { mask-image: linear-gradient(black 28%, transparent 36% 67%, black); }
+	.ages-orbit { transform: scale(calc(.72 - .02 * var(--dawn) - .09 * var(--night))); }
+	.ages-horizon { transform: translateY(26%) scaleX(calc(2 - .55 * var(--night))); }
+	.ages-clouds > :nth-child(n+3) { display: none; }
+	.ages-clouds > :first-child { transform: scale(.47); }
+	.ages-clouds > :nth-child(2) { transform: translateX(40%) scale(.5); }
+	.ages-skyline { transform-origin: 0 87%; transform: scaleY(.46); }
+	.ages-rover, .ages-flyer { transform: scale(.78); }
+	.ages-drone { transform: translate(-29%, 57%) scale(1.15); }
+	.ages-groups-grid, .ages-landing-footer, .ages-landing .ages-alert {
+		width: calc(100% - 28px);
+		max-width: 800px;
+	}
+	.ages-landing .ages-group-card { gap: 14px; }
+	.ages-price-demo { font-size: 21px; }
+	.ages-landing-footer { font-size: 13px; }
+	body.ages-page-landing:has([data-scene="evening"]) { background: #343b71; }
+}
+
+@media (max-width: 739px) {
+	.ages-rover, .ages-flyer { transform: scale(1.05); }
+	.ages-groups-grid, .ages-landing-footer, .ages-landing .ages-alert {
+		max-width: 460px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ages-hero .ages-subtitle { max-width: 360px; }
+	.ages-group-card .ages-badge { font-size: 11px; padding: 6px 8px; }
+	.ages-group-title small { font-size: 13px; }
+	.ages-specs p { font-size: 13px; }
+}
+
+@media (max-width: 500px) {
+	.ages-rover, .ages-flyer { transform: scale(1.45); }
+	.ages-drone { transform: translate(-31%, 56%) scale(1.65); }
+}
+
+@media (max-width: 359px) {
+	.ages-shift-icon { display: none; }
+	.ages-hero .ages-subtitle { font-size: 13px; }
+	.ages-page-landing .ages-topbar-inner { padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ages-landing .ages-group-card {
+		background: rgba(255, 255, 255, .93);
+		backdrop-filter: blur(12px);
+	}
+	.ages-landing .ages-group-card:is(:hover, :focus-within) { transform: none; }
 }
 
 .ages-eyebrow {
@@ -263,23 +795,6 @@ body.admin-bar .ages-topbar {
 	margin-bottom: 6px;
 }
 
-.ages-hero--branded .ages-eyebrow {
-	color: #93c5fd;
-	margin-bottom: 0;
-}
-
-.ages-hero-demo-pill {
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 12px;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.14);
-	border: 1px solid rgba(255, 255, 255, 0.24);
-	color: #f8fafc;
-	font-size: 0.78rem;
-	font-weight: 600;
-}
-
 .ages-title {
 	margin: 0 0 8px;
 	font-size: 1.75rem;
@@ -287,10 +802,6 @@ body.admin-bar .ages-topbar {
 	line-height: 1.18;
 	letter-spacing: -0.02em;
 	color: #0f172a;
-}
-
-.ages-hero--branded .ages-title {
-	color: #ffffff;
 }
 
 .ages-subtitle {
@@ -301,135 +812,12 @@ body.admin-bar .ages-topbar {
 	max-width: 780px;
 }
 
-.ages-hero--branded .ages-subtitle {
-	color: #dbeafe;
-}
-
-.ages-hero-pills {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-top: 14px;
-}
-
-.ages-hero-pill {
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 11px;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.12);
-	color: #eff6ff;
-	font-size: 0.8rem;
-	font-weight: 600;
-}
-
-.ages-groups-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	gap: 22px;
-	margin-bottom: 20px;
-}
-
 .ages-card {
 	background: #ffffff;
 	border: 1px solid #e2e8f0;
 	border-radius: 14px;
 	padding: 22px;
 	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-}
-
-.ages-group-card {
-	display: flex;
-	flex-direction: column;
-	gap: 13px;
-	transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-}
-
-.ages-group-card:hover {
-	transform: translateY(-2px);
-	border-color: #bfdbfe;
-	box-shadow: 0 10px 24px rgba(29, 78, 216, 0.08);
-}
-
-.ages-group-card-head {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px;
-}
-
-.ages-badge {
-	display: inline-block;
-	padding: 4px 11px;
-	border-radius: 999px;
-	font-size: 0.8rem;
-	font-weight: 700;
-}
-
-.ages-badge--group {
-	background: #e0e7ff;
-	color: #3730a3;
-}
-
-.ages-badge--available {
-	background: #dcfce7;
-	color: #166534;
-}
-
-.ages-badge--full {
-	background: #fee2e2;
-	color: #991b1b;
-}
-
-.ages-group-title {
-	margin: 0;
-	font-size: 1.18rem;
-	font-weight: 700;
-	color: #0f172a;
-	line-height: 1.3;
-}
-
-.ages-group-desc {
-	margin: 0;
-	font-size: 0.92rem;
-	color: #475569;
-	line-height: 1.5;
-}
-
-.ages-specs {
-	margin: auto 0 0;
-	padding: 12px 14px;
-	border-radius: 10px;
-	background: #f8fafc;
-	border: 1px solid #f1f5f9;
-	display: grid;
-	gap: 8px;
-}
-
-.ages-spec-row {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	font-size: 0.88rem;
-}
-
-.ages-spec-row dt {
-	font-weight: 600;
-	color: #64748b;
-}
-
-.ages-spec-row dd {
-	margin: 0;
-	text-align: right;
-	color: #0f172a;
-	font-weight: 600;
-}
-
-.ages-progress-wrap {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
 }
 
 .ages-progress-track {
@@ -445,44 +833,6 @@ body.admin-bar .ages-topbar {
 	background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
 	border-radius: 999px;
 	transition: width 0.25s ease;
-}
-
-.ages-progress-caption {
-	font-size: 0.8rem;
-	color: #64748b;
-}
-
-.ages-price-box {
-	display: flex;
-	align-items: baseline;
-	flex-wrap: wrap;
-	gap: 10px;
-	padding-top: 4px;
-}
-
-.ages-price-ref {
-	color: #94a3b8;
-	font-size: 0.95rem;
-}
-
-.ages-price-demo {
-	color: #15803d;
-	font-size: 1.45rem;
-	font-weight: 800;
-	letter-spacing: -0.02em;
-}
-
-.ages-price-tag {
-	font-size: 0.8rem;
-	color: #1d4ed8;
-	font-weight: 700;
-	background: #eff6ff;
-	padding: 2px 8px;
-	border-radius: 999px;
-}
-
-.ages-card-actions {
-	margin-top: 4px;
 }
 
 .ages-btn {
@@ -538,18 +888,6 @@ body.admin-bar .ages-topbar {
 	cursor: not-allowed;
 }
 
-.ages-landing-footer {
-	border-top: 1px solid #e2e8f0;
-	padding-top: 14px;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: center;
-	gap: 10px;
-	font-size: 0.84rem;
-	color: #64748b;
-}
-
 .ages-disclaimer,
 .ages-staff-link {
 	margin: 0;
@@ -563,6 +901,38 @@ body.admin-bar .ages-topbar {
 
 .ages-staff-link a:hover {
 	text-decoration: underline;
+}
+
+/* Keep the city behind the form and outside WooCommerce's refreshed panels. */
+.ages-checkout-city {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	padding: 0;
+	--ages-nav-height: 62px;
+	background: #b1def5;
+}
+
+.ages-checkout-city[data-scene="evening"] { background: #343b71; }
+
+body.ages-page-checkout .woocommerce:has(> .ages-checkout-city) {
+	max-width: clamp(920px, 70vw, 1080px);
+	padding-top: 138px;
+}
+
+@media (max-width: 960px) {
+	.ages-checkout-city .ages-city-svg { top: var(--ages-nav-height); }
+	.woocommerce:has(> .ages-checkout-banner) > .ages-checkout-city .ages-city-svg {
+		height: 232px;
+	}
+	body.ages-page-checkout .woocommerce:has(> .ages-checkout-city) {
+		padding-top: 178px;
+	}
+	.ages-checkout-city[data-scene="evening"] ~ form #order_review_heading {
+		color: white;
+		text-shadow: 0 1px 4px #102c53;
+	}
 }
 
 /* 4. Stripe-Style 2-Column Checkout Polish */
@@ -680,12 +1050,6 @@ body.ages-page-checkout .ages-checkout-section textarea.input-text:focus {
 	color: #0f172a;
 }
 
-.ages-checkout-hint {
-	margin: 0 0 14px;
-	font-size: 0.86rem;
-	color: #475569;
-}
-
 body.ages-page-checkout #order_review {
 	width: 100% !important;
 	box-sizing: border-box !important;
@@ -750,7 +1114,155 @@ body.ages-page-checkout #place_order:hover {
 	background: #1e40af !important;
 }
 
+/* The four milestones are informational. WooCommerce owns all navigation. */
+.ages-steps {
+	display: flex;
+	align-items: center;
+	padding: 0;
+	margin: 0 auto 14px;
+	max-width: 620px;
+	list-style: none;
+	font: 600 14px/1.25 "Inter", system-ui, sans-serif;
+	color: #51647c;
+}
+
+.ages-steps li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+
+.ages-steps li + li { flex: 1 0 auto; }
+.ages-steps li + li::before {
+	content: "";
+	flex: 1;
+	height: 2px;
+	background: #dbe4f2;
+	margin: 0 6px;
+}
+
+.ages-steps span {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #eaf0f7;
+	font-size: 12px;
+}
+
+.ages-steps li:has(~ [aria-current]) span { background: #cef6e5; color: #126444; }
+.ages-steps li[aria-current] { color: #163fc1; font-weight: 750; }
+.ages-steps [aria-current] span { background: #214fd6; color: white; }
+.ages-hero .ages-steps {
+	max-width: 480px;
+	background: #fffffff2;
+	border-radius: 24px;
+	padding: 8px 14px;
+	box-shadow: 0 2px 6px #172f5521;
+}
+.ages-checkout-banner .ages-steps { border-bottom: 1px solid #dde6f3; padding-bottom: 12px; }
+.ages-change-group { float: right; font-size: .88rem; font-weight: 600; color: #1747bd; }
+.ages-checkout-city[data-scene="evening"] ~ .ages-checkout-banner strong { color: #6034bb; }
+.ages-checkout-banner strong { color: #1747bd; }
+.ages-page-checkout:has(.ages-checkout-banner) #customer_details h3,
+.ages-page-checkout:has(.ages-checkout-banner) #order_review_heading {
+	font: 700 18px/1.25 system-ui,sans-serif;
+	letter-spacing: -.02em;
+	margin: 0 0 12px;
+}
+.ages-page-checkout:has(.ages-checkout-banner) #customer_details h3::before {
+	content: "";
+	display: inline-block;
+	background: #3663e5;
+	width: 4px;
+	height: 1em;
+	margin-right: 8px;
+	border-radius: 4px;
+	vertical-align: -.12em;
+}
+.ages-page-checkout:has(.ages-checkout-banner) #payment .payment_box {
+	background: white;
+	padding: 8px 0 0;
+	font-size: 14px;
+	color: #344660;
+	margin: 0;
+}
+.ages-page-checkout:has(.ages-checkout-banner) #payment .payment_box::before { display: none; }
+.ages-page-checkout:has(.ages-checkout-banner) #payment { background: white !important; }
+.ages-page-checkout:has(.ages-checkout-banner) .form-row { margin-bottom: 8px; }
+@media (min-width: 900px) {
+	.ages-page-checkout:has(.ages-checkout-banner) #order_review::before {
+		content: "Resumen de inscripción";
+		display: block;
+		font: 700 18px/1.25 system-ui,sans-serif;
+		margin-bottom: 14px;
+	}
+}
+@media (max-width: 899px) {
+	body.ages-page-checkout:has(.ages-checkout-banner) form.checkout.woocommerce-checkout { gap: 14px; }
+	.ages-page-checkout:has(.ages-checkout-banner) #order_review_heading {
+		padding: 14px 16px;
+		margin: 0 0 -20px;
+		border-radius: 14px 14px 0 0;
+		background: white;
+		color: #102c53 !important;
+		text-shadow: none !important;
+	}
+}
+@media (max-width: 600px) {
+	body.ages-page-checkout:has(.ages-checkout-banner) .entry-content { padding-inline: 0 !important; }
+	body.ages-page-checkout .woocommerce:has(> .ages-checkout-city) { padding-inline: 0; }
+	body.ages-page-checkout:has(.ages-checkout-banner) :is(#customer_details, #order_review) { padding: 15px; }
+	body.ages-page-checkout:has(.ages-checkout-banner) #payment :is(ul.payment_methods, div.form-row.place-order) { padding: 10px; }
+	.ages-page-checkout:has(.ages-checkout-banner) #ages-enrollment-checkout-fields { padding: 0; background: none; border: 0; }
+	.ages-checkout-banner { font-size: 14px; padding: 12px; }
+	.ages-change-group { float: none; display: block; margin-bottom: 6px; }
+	.ages-checkout-banner p { font-size: 13px; }
+	.ages-steps { font-size: 12px; }
+	.ages-steps li, .ages-steps li + li { flex-direction: column; flex: 1; gap: 4px; position: relative; }
+	.ages-steps li + li::before { position: absolute; right: 69%; top: 11px; width: 54%; margin: 0; }
+	.ages-hero .ages-steps { padding: 5px 0; }
+	.ages-hero { margin-bottom: 137px; }
+	.ages-hero .ages-subtitle { margin-bottom: 6px; }
+	body.ages-page-checkout #ages-enrollment-checkout-fields .form-row { width: 100%; float: none; }
+	body.ages-page-checkout #customer_details .input-text { font-size: 16px; }
+	body.ages-page-checkout #place_order { font-size: 15px; padding-inline: 8px; }
+}
+
 /* 5. Thank-You Enrollment Pass */
+@media screen {
+	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city) {
+		box-sizing: border-box;
+		max-width: min(70vw, 880px);
+		margin: 138px auto 32px;
+		background: #fff;
+		border-radius: 16px;
+		padding: clamp(16px, 2vw, 32px);
+		box-shadow: 0 8px 24px #102c5326;
+	}
+
+	.woocommerce-MyAccount-navigation:has(~ .woocommerce-MyAccount-content .ages-checkout-city) {
+		background: #fff;
+		border-radius: 14px;
+	}
+
+	.ages-thankyou-section .ages-pass-grid {
+		grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+		overflow-wrap: anywhere;
+	}
+}
+
+@media screen and (max-width: 960px) {
+	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city) {
+		max-width: 100%;
+		margin-top: 320px;
+	}
+	.ages-thankyou-section .ages-pass-card { padding: 14px; }
+	.ages-thankyou-section .ages-pass-actions .ages-btn { white-space: normal; }
+}
+
 .ages-thankyou-section {
 	max-width: 680px;
 	margin: 20px auto;
@@ -1131,6 +1643,125 @@ body.ages-page-checkout #place_order:hover {
 	color: #1d4ed8;
 	font-weight: 600;
 	text-decoration: underline;
+}
+
+/* Operations summary and searchable register */
+.ages-summary {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1px;
+	margin: 0 0 16px;
+	padding: 18px 0;
+	background: linear-gradient(110deg, #102a58, #1f407a 64%, #392c79);
+	border-radius: 16px;
+	color: white;
+}
+.ages-summary div { padding: 0 22px; border-inline-start: 1px solid #ffffff38; }
+.ages-summary div:first-child { border: 0; }
+.ages-summary dt { font-size: 14px; color: #d5e5ff; }
+.ages-summary dd { margin: 5px 0 0; font-size: clamp(19px, 2vw, 26px); font-weight: 720; letter-spacing: -.025em; }
+.ages-summary div:first-child dd { color: #77f0cf; }
+.ages-dashboard { font-variant-numeric: tabular-nums; }
+.ages-dashboard .ages-progress-fill { background: #2365dd; }
+#ages-kpi-group-b .ages-progress-fill { background: #784bd4; }
+.ages-tag-a, .ages-tag-b {
+	font-size: 12px;
+	font-weight: 650;
+	padding: 5px 9px;
+	border-radius: 7px;
+	background: #eaf2ff;
+	color: #154cbd;
+}
+.ages-tag-b { background: #f0eaff; color: #6033b8; }
+.ages-filters { display: flex; gap: 10px; margin-bottom: 16px; }
+.ages-filters :is(input, select) {
+	border: 1px solid #cbd6e5;
+	border-radius: 9px;
+	min-width: 0;
+	padding: 10px 12px;
+	color: #233958;
+	background: white;
+	font: 500 14px/1.35 system-ui, sans-serif;
+}
+.ages-filters input { flex: 1; }
+.ages-table td:nth-child(8), .ages-table .ages-review-subnote { white-space: normal; }
+.ages-table td:nth-child(3), .ages-table details, .ages-review-banner { overflow-wrap: anywhere; }
+.ages-table details { max-width: 165px; font-size: 13px; }
+.ages-table summary { cursor: pointer; color: #1649b9; font-weight: 600; }
+.ages-table details div { margin-top: 6px; }
+.ages-new-confirmation { animation: ages-confirm 2.6s ease-out; }
+@keyframes ages-confirm {
+	0%, 22% { background-color: #aff1ce; box-shadow: inset 4px 0 #149664; }
+	100% { background-color: transparent; box-shadow: inset 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.ages-new-confirmation { animation: none; }
+}
+body.ages-page-dashboard:has(.ages-login-card) {
+	background: radial-gradient(ellipse at top, #dff3ff, #f6f9ff 72%);
+}
+.ages-login-card { border-radius: 20px; box-shadow: 0 14px 40px #123e7312; }
+.ages-login-card h1 { font: 750 26px/1.2 system-ui, sans-serif; margin: 10px 0; }
+.ages-login-card label { font-size: 14px; font-weight: 600; }
+.ages-login-card .ages-login-note { margin: 10px 0; }
+.ages-login-card .ages-show-password { float: right; padding: 5px; color: #1747bd; border: 0; background: none; cursor: pointer; font-weight: 600; }
+.ages-login-card .login-submit input { font-size: 15px; min-height: 44px; }
+@media (max-width: 1060px) {
+	.ages-dashboard .ages-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+	.ages-dashboard .ages-kpi-card { padding: 14px; gap: 6px; }
+	.ages-summary div { padding: 0 12px; }
+	.ages-table-scroll { overflow: visible; }
+	.ages-table, .ages-table tbody { display: block; }
+	.ages-table thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+	.ages-table tbody tr {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 9px;
+		border: 1px solid #dbe4ef;
+		border-radius: 14px;
+		padding: 14px;
+		margin-bottom: 12px;
+	}
+	.ages-table tbody tr td { padding: 0; border: none; white-space: normal; min-width: 0; }
+	.ages-table td:nth-child(5) { grid-row: 1; grid-column: 2; text-align: right; }
+	.ages-table td:nth-child(2) { grid-row: 2; }
+	.ages-table td:nth-child(7) { grid-row: 2; grid-column: 2; text-align: right; }
+	.ages-table td:nth-child(3), .ages-table td:nth-child(n+4):not(:nth-child(5), :nth-child(7)), .ages-table-empty { grid-column: 1 / -1; }
+	.ages-table td:is(:nth-child(4),:nth-child(6))::before { content: attr(data-label) " · "; color: #64748b; }
+	.ages-table details { max-width: none; }
+	.ages-table summary { padding: 8px 0; }
+	.ages-table td:nth-child(5) { max-width: 155px; }
+	.ages-table .ages-status-badge { white-space: normal; }
+	.ages-folio-cell { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+	body.ages-page-dashboard .entry-content { padding-inline: 0 !important; margin-block: 0 !important; }
+	.ages-page-dashboard .ages-wrap { margin: 8px auto; padding-inline: 14px; }
+	.ages-page-dashboard main > .wp-block-group { margin-block: 0 !important; }
+	.ages-dashboard-header { gap: 8px; margin-bottom: 14px; }
+	.ages-dashboard-header .ages-title { font-size: 24px; margin: 3px 0; }
+	.ages-dashboard-controls { display: grid; grid-template-columns: auto auto; gap: 6px; width: 100%; }
+	.ages-dashboard-controls .ages-btn { min-height: 40px; }
+	.ages-dashboard-controls :is(.ages-btn, .ages-live-pill, .ages-last-updated) { font-size: 12px; justify-content: center; text-align: center; padding: 7px 4px; }
+	.ages-summary { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 12px 0; row-gap: 14px; }
+	.ages-summary div:nth-child(odd) { border: 0; }
+	.ages-summary dt { font-size: 12px; }
+	.ages-summary dd { font-size: 18px; margin-top: 2px; }
+	.ages-kpi-head { display: block; }
+	.ages-kpi-head h2 { font-size: 13px; margin-bottom: 5px; }
+	.ages-kpi-sub { font-size: 12px; }
+	.ages-dashboard .ages-kpi-card { padding: 11px; }
+	.ages-table td:nth-child(5) { max-width: 120px; }
+	.ages-dashboard .ages-table-card { padding: 0; background: transparent; box-shadow: none; border: none; }
+	.ages-table tr:not(.ages-row-review) { background: white; }
+	.ages-table-head h2 { font-size: 16px; }
+	.ages-table-head .ages-muted { font-size: 12px; white-space: nowrap; }
+	.ages-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+	.ages-filters :is(input,select) { padding: 10px 6px; font-size: 13px; }
+	.ages-filters input { grid-column: 1 / -1; font-size: 16px; }
+	.ages-filters button { grid-column: 1 / -1; padding: 8px 10px; }
+	.ages-filters:has(input:placeholder-shown):has(#ages-group-filter option[value=""]:checked):has(#ages-status-filter option[value=""]:checked) button { display: none; }
+	.ages-login-card { margin-top: 10px; padding: 20px; }
 }
 
 @media print {

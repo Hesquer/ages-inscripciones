@@ -3,7 +3,7 @@
  * Plugin Name: AGES Inscripciones — Pequeños Inventores
  * Plugin URI: https://github.com/hector-esquer/ages-inscripciones
  * Description: Flujo de inscripción, reserva temporal sincronizada, folios atómicos, pase imprimible y tablero operativo en vivo para Pequeños Inventores sobre WooCommerce y la pasarela CoDi (Pey). Demo pública del Hackatón México sin afiliación oficial con Pey ni Banco de México.
- * Version: 1.1.1
+ * Version: 1.3.0
  * Author: Héctor Esquer
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,12 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AGES_INSCRIPCIONES_VERSION', '1.1.1' );
+define( 'AGES_INSCRIPCIONES_VERSION', '1.3.0' );
+define( 'AGES_SCENE_VERSION', AGES_INSCRIPCIONES_VERSION . '-1' );
 define( 'AGES_INSCRIPCIONES_PLUGIN_FILE', __FILE__ );
 define( 'AGES_INSCRIPCIONES_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGES_INSCRIPCIONES_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
-define( 'AGES_WORKSHOP_NAME', 'Pequeños Inventores — Taller de Robótica y Creatividad (Edición Demo)' );
+define( 'AGES_WORKSHOP_NAME', 'Pequeños Inventores' );
 define( 'AGES_SKU_GROUP_A', 'AGES-PI-GPO-A' );
 define( 'AGES_SKU_GROUP_B', 'AGES-PI-GPO-B' );
 define( 'AGES_GROUP_CAPACITY', 10 );
@@ -115,6 +116,8 @@ function ages_inscripciones_init() {
 	AGES_Dashboard::register_hooks();
 
 	add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'ages_inscripciones_plugin_action_links' );
+	add_filter( 'pre_get_document_title', 'ages_inscripciones_page_title', 99 );
+	add_action( 'wp_head', 'ages_inscripciones_page_metadata', 100 );
 	add_filter( 'body_class', 'ages_inscripciones_body_classes' );
 	add_action( 'wp_enqueue_scripts', 'ages_inscripciones_enqueue_app_shell_assets', 20 );
 	add_action( 'wp_body_open', 'ages_inscripciones_render_app_header', 5 );
@@ -149,6 +152,33 @@ function ages_inscripciones_current_page_type(): string {
 	return '';
 }
 
+function ages_inscripciones_page_title( string $title ): string {
+	switch ( ages_inscripciones_current_page_type() ) {
+		case 'landing':
+			return 'Pequeños Inventores · Inscripciones AGES';
+		case 'dashboard':
+			return 'Tablero de inscripciones · AGES';
+		case 'checkout':
+			return is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'view-order' )
+				? 'Estado de inscripción · AGES' : 'Inscripción y pago · AGES';
+		default:
+			return $title;
+	}
+}
+
+function ages_inscripciones_page_metadata(): void {
+	$type = ages_inscripciones_current_page_type();
+	if ( ! $type ) {
+		return;
+	}
+	?>
+	<link rel="icon" type="image/svg+xml" sizes="any" href="<?php echo esc_url( AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/ages.svg' ); ?>">
+	<?php if ( 'landing' === $type ) : ?>
+		<meta name="description" content="Inscripciones a Pequeños Inventores, taller sabatino de robótica y creatividad de AGES para niñas y niños de 6 a 12 años. Elige tu horario y paga con CoDi.">
+	<?php endif; ?>
+	<?php
+}
+
 /**
  * Add body classes to activate the clean AGES app shell on workshop, checkout, and dashboard pages.
  *
@@ -178,7 +208,7 @@ function ages_inscripciones_enqueue_app_shell_assets() {
 			'ages-inscripciones',
 			AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
 			array(),
-			AGES_INSCRIPCIONES_VERSION
+			AGES_SCENE_VERSION
 		);
 	}
 	wp_enqueue_style( 'ages-inscripciones' );
@@ -203,7 +233,7 @@ function ages_inscripciones_render_app_header() {
 	<div class="ages-topbar no-print" role="banner">
 		<div class="ages-topbar-inner">
 			<a class="ages-brand" href="<?php echo esc_url( (string) $taller_url ); ?>">
-				<span class="ages-brand-mark" aria-hidden="true">AG</span>
+				<img class="ages-brand-mark" width="36" height="36" alt="" src="<?php echo esc_url( AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/ages.svg' ); ?>">
 				<span class="ages-brand-text">
 					<strong><?php esc_html_e( 'AGES Inscripciones', 'ages-inscripciones' ); ?></strong>
 					<small><?php esc_html_e( 'Pequeños Inventores', 'ages-inscripciones' ); ?></small>
@@ -236,8 +266,7 @@ function ages_inscripciones_render_app_footer() {
 	?>
 	<div class="ages-app-footer no-print" role="contentinfo">
 		<div class="ages-app-footer-inner">
-			<span><?php esc_html_e( 'AGES Inscripciones · Pequeños Inventores · Hackatón México 2026', 'ages-inscripciones' ); ?></span>
-			<span><?php esc_html_e( 'Integración independiente sobre WooCommerce + AWS CDK + API CoDi de Pey (sin afiliación oficial con Pey ni Banco de México).', 'ages-inscripciones' ); ?></span>
+			<span><?php esc_html_e( 'AGES Inscripciones · Pequeños Inventores', 'ages-inscripciones' ); ?></span>
 		</div>
 	</div>
 	<?php

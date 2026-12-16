@@ -51,7 +51,7 @@ class AGES_Dashboard {
 				'ages-inscripciones',
 				AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
 				array(),
-				AGES_INSCRIPCIONES_VERSION
+				AGES_SCENE_VERSION
 			);
 		}
 
@@ -158,16 +158,32 @@ class AGES_Dashboard {
 			);
 		}
 
-		$orders = function_exists( 'wc_get_orders' )
-			? wc_get_orders(
+		// Confirmations must not fall out of the totals as new attempts arrive.
+		$orders = array();
+		if ( function_exists( 'wc_get_orders' ) ) {
+			$orders = wc_get_orders(
 				array(
 					'limit'   => 200,
 					'orderby' => 'date',
 					'order'   => 'DESC',
 					'status'  => array( 'pending', 'processing', 'completed', 'on-hold', 'cancelled', 'failed' ),
 				)
-			)
-			: array();
+			);
+			if ( count( $orders ) === 200 ) {
+				$older = wc_get_orders(
+					array(
+						'limit'   => -1,
+						'status'  => array( 'processing', 'completed' ),
+						'exclude' => array_map( static fn( $item ) => $item->get_id(), $orders ),
+						'orderby' => 'date',
+						'order'   => 'DESC',
+					)
+				);
+				$orders = array_merge( $orders, $older );
+			}
+		}
+
+		$payments = array( 'cents' => 0, 'qr' => 0, 'pn' => 0 );
 
 		$enrollments  = array();
 		$review_cases = array();
@@ -202,6 +218,13 @@ class AGES_Dashboard {
 
 				if ( $is_confirmed_order ) {
 					$groups[ $group_code ]['confirmed']++;
+					if ( 'codi_pey' === $order->get_payment_method() && 'MXN' === $order->get_currency() ) {
+						$net = (float) $order->get_total() - (float) $order->get_total_refunded();
+						$payments['cents'] += max( 0, (int) round( $net * 100 ) );
+						if ( in_array( $mode, array( 'qr', 'pn' ), true ) ) {
+							$payments[ $mode ]++;
+						}
+					}
 					if ( 'A' === $group_code ) {
 						$kits_a++;
 					} else {
@@ -293,6 +316,7 @@ class AGES_Dashboard {
 			'serverTime'       => $now,
 			'workshopName'     => AGES_WORKSHOP_NAME,
 			'groups'           => $groups,
+			'payments'         => $payments,
 			'kits'             => array(
 				'total'   => $kits_a + $kits_b,
 				'groupA'  => $kits_a,
@@ -318,14 +342,15 @@ class AGES_Dashboard {
 		$taller_url   = $taller_id > 0 ? get_permalink( $taller_id ) : home_url( '/pequenos-inventores/' );
 
 		if ( ! is_user_logged_in() ) {
+			wp_enqueue_script( 'ages-dashboard' );
 			ob_start();
 			?>
 			<div class="ages-wrap ages-login-gate">
 				<div class="ages-card ages-login-card">
-					<span class="ages-eyebrow"><?php esc_html_e( 'Acceso Restringido · Tablero AGES', 'ages-inscripciones' ); ?></span>
-					<h1><?php esc_html_e( 'Tablero de Operaciones — Pequeños Inventores', 'ages-inscripciones' ); ?></h1>
+					<span class="ages-eyebrow"><?php esc_html_e( 'Acceso al tablero', 'ages-inscripciones' ); ?></span>
+					<h1><?php esc_html_e( 'Tablero de inscripciones', 'ages-inscripciones' ); ?></h1>
 					<p class="ages-login-note">
-						<?php esc_html_e( 'Para jueces y personal operativo: inicia sesión con la cuenta de revisor de solo lectura (ages_reviewer) o administrador para consultar cupos, kits por preparar y alertas CoDi en vivo.', 'ages-inscripciones' ); ?>
+						<?php esc_html_e( 'Inicia sesión para consultar las inscripciones, los cupos y los pagos.', 'ages-inscripciones' ); ?>
 					</p>
 					<?php
 					echo wp_login_form(
@@ -356,7 +381,7 @@ class AGES_Dashboard {
 			<div class="ages-wrap ages-login-gate">
 				<div class="ages-card ages-login-card">
 					<div class="ages-alert ages-alert--error">
-						<?php esc_html_e( 'Tu cuenta actual no tiene la capacidad view_ages_dashboard para consultar el Tablero de Operaciones AGES.', 'ages-inscripciones' ); ?>
+						<?php esc_html_e( 'Tu cuenta no tiene acceso al tablero de inscripciones.', 'ages-inscripciones' ); ?>
 					</div>
 					<p>
 						<a class="ages-btn ages-btn--secondary" href="<?php echo esc_url( $logout_url ); ?>">
@@ -395,14 +420,9 @@ class AGES_Dashboard {
 			data-poll-ms="<?php echo esc_attr( (string) self::POLL_INTERVAL_MS ); ?>"
 			data-can-manage="<?php echo $can_manage_orders ? '1' : '0'; ?>"
 		>
-			<div class="ages-demo-banner" role="note">
-				<strong><?php esc_html_e( 'Tablero en vivo (Demo Hackatón):', 'ages-inscripciones' ); ?></strong>
-				<?php esc_html_e( 'Monitoreo operativo de inscripciones en Pequeños Inventores. Actualización automática cada 4 segundos.', 'ages-inscripciones' ); ?>
-			</div>
-
 			<header class="ages-dashboard-header">
 				<div>
-					<span class="ages-eyebrow"><?php esc_html_e( 'AGES Inscripciones · Solo Lectura / Operación', 'ages-inscripciones' ); ?></span>
+					<span class="ages-eyebrow"><?php esc_html_e( 'Tablero de inscripciones', 'ages-inscripciones' ); ?></span>
 					<h1 class="ages-title"><?php echo esc_html( AGES_WORKSHOP_NAME ); ?></h1>
 				</div>
 				<div class="ages-dashboard-controls">
@@ -416,17 +436,24 @@ class AGES_Dashboard {
 						<?php esc_html_e( 'Actualizar ahora', 'ages-inscripciones' ); ?>
 					</button>
 					<a class="ages-btn ages-btn--ghost" href="<?php echo esc_url( (string) $taller_url ); ?>">
-						<?php esc_html_e( 'Ver Landing Pública', 'ages-inscripciones' ); ?>
+						<?php esc_html_e( 'Ver taller', 'ages-inscripciones' ); ?>
 					</a>
 				</div>
 			</header>
+
+			<dl class="ages-summary" aria-label="Resumen del taller">
+				<div><dt>Recaudado con CoDi</dt><dd id="ages-revenue">—</dd></div>
+				<div><dt>Confirmados</dt><dd id="ages-confirmed">—</dd></div>
+				<div><dt>Ocupación confirmada</dt><dd id="ages-occupancy">—</dd></div>
+				<div><dt>Pagos CoDi</dt><dd id="ages-modes">—</dd></div>
+			</dl>
 
 			<section id="ages-review-banner" class="ages-review-banner" hidden style="display:none;" aria-live="polite"></section>
 
 			<section class="ages-kpi-grid" aria-label="<?php esc_attr_e( 'Indicadores clave del taller', 'ages-inscripciones' ); ?>">
 				<article id="ages-kpi-group-a" class="ages-card ages-kpi-card">
 					<div class="ages-kpi-head">
-						<h2><?php esc_html_e( 'Grupo A (Matutino)', 'ages-inscripciones' ); ?></h2>
+						<h2><?php esc_html_e( 'Grupo A · Mañana', 'ages-inscripciones' ); ?></h2>
 						<span class="ages-kpi-fraction" id="ages-kpi-a-fraction">0 / 10</span>
 					</div>
 					<div class="ages-progress-track">
@@ -437,7 +464,7 @@ class AGES_Dashboard {
 
 				<article id="ages-kpi-group-b" class="ages-card ages-kpi-card">
 					<div class="ages-kpi-head">
-						<h2><?php esc_html_e( 'Grupo B (Vespertino)', 'ages-inscripciones' ); ?></h2>
+						<h2><?php esc_html_e( 'Grupo B · Tarde', 'ages-inscripciones' ); ?></h2>
 						<span class="ages-kpi-fraction" id="ages-kpi-b-fraction">0 / 10</span>
 					</div>
 					<div class="ages-progress-track">
@@ -454,7 +481,7 @@ class AGES_Dashboard {
 					<p class="ages-kpi-sub" id="ages-kpi-kits-breakdown"><?php esc_html_e( '1 kit por cada inscripción confirmada', 'ages-inscripciones' ); ?></p>
 				</article>
 
-				<article id="ages-kpi-reviews" class="ages-card ages-kpi-card ages-kpi-card--alert">
+				<article id="ages-kpi-reviews" class="ages-card ages-kpi-card">
 					<div class="ages-kpi-head">
 						<h2><?php esc_html_e( 'Casos en revisión', 'ages-inscripciones' ); ?></h2>
 						<span class="ages-kpi-big" id="ages-kpi-reviews-total">0</span>
@@ -465,8 +492,24 @@ class AGES_Dashboard {
 
 			<section class="ages-card ages-table-card">
 				<div class="ages-table-head">
-					<h2><?php esc_html_e( 'Inscripciones y reservas en tiempo real', 'ages-inscripciones' ); ?></h2>
-					<span id="ages-enrollments-count" class="ages-muted">0 registros</span>
+					<h2><?php esc_html_e( 'Inscripciones y reservas', 'ages-inscripciones' ); ?></h2>
+					<span id="ages-enrollments-count" aria-live="polite" class="ages-muted">0 registros</span>
+				</div>
+				<div class="ages-filters" role="search" aria-label="Buscar inscripciones">
+					<input type="search" id="ages-search" placeholder="Buscar por nombre o folio" aria-label="Buscar por participante, tutor o folio">
+					<select id="ages-group-filter" aria-label="Grupo">
+						<option value="">Todos los grupos</option>
+						<option value="A">Grupo A</option>
+						<option value="B">Grupo B</option>
+					</select>
+					<select id="ages-status-filter" aria-label="Estado">
+						<option value="">Todos los estados</option>
+						<option value="confirmed">Confirmado</option>
+						<option value="pending">Pendiente</option>
+						<option value="review">En revisión</option>
+						<option value="expired">Expirado</option>
+					</select>
+					<button type="button" id="ages-clear" class="ages-btn ages-btn--ghost">Limpiar</button>
 				</div>
 				<div class="ages-table-scroll">
 					<table class="ages-table">
@@ -474,19 +517,18 @@ class AGES_Dashboard {
 							<tr>
 								<th><?php esc_html_e( 'Folio', 'ages-inscripciones' ); ?></th>
 								<th><?php esc_html_e( 'Grupo', 'ages-inscripciones' ); ?></th>
-								<th><?php esc_html_e( 'Familia / Pequeño Inventor', 'ages-inscripciones' ); ?></th>
+								<th><?php esc_html_e( 'Participante', 'ages-inscripciones' ); ?></th>
 								<th><?php esc_html_e( 'Modalidad', 'ages-inscripciones' ); ?></th>
-								<th><?php esc_html_e( 'Referencia', 'ages-inscripciones' ); ?></th>
 								<th><?php esc_html_e( 'Estado', 'ages-inscripciones' ); ?></th>
 								<th><?php esc_html_e( 'Kit', 'ages-inscripciones' ); ?></th>
 								<th><?php esc_html_e( 'Hora', 'ages-inscripciones' ); ?></th>
-								<th><?php esc_html_e( 'transactionId Pey', 'ages-inscripciones' ); ?></th>
+								<th><?php esc_html_e( 'Detalles', 'ages-inscripciones' ); ?></th>
 								<th id="ages-th-actions"><?php esc_html_e( 'Acciones', 'ages-inscripciones' ); ?></th>
 							</tr>
 						</thead>
 						<tbody id="ages-enrollments-tbody">
 							<tr>
-								<td colspan="10" class="ages-table-empty"><?php esc_html_e( 'Cargando inscripciones en vivo…', 'ages-inscripciones' ); ?></td>
+								<td colspan="9" class="ages-table-empty"><?php esc_html_e( 'Cargando inscripciones en vivo…', 'ages-inscripciones' ); ?></td>
 							</tr>
 						</tbody>
 					</table>

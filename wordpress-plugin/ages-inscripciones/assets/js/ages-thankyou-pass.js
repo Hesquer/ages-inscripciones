@@ -14,6 +14,12 @@
 	var tutorEl = document.getElementById('ages-pass-tutor');
 	var kitEl = document.getElementById('ages-pass-kit');
 
+	const steps = passEl?.closest('.ages-thankyou-section')?.querySelector('.ages-steps');
+	const confirmation = passEl?.closest('.woocommerce-order');
+	if (steps && confirmation) {
+		confirmation.prepend(steps);
+	}
+
 	if (printBtn) {
 		printBtn.addEventListener('click', function () {
 			window.print();
@@ -64,6 +70,10 @@
 		hideNode(waitingEl);
 		hideNode(reviewEl);
 		showNode(passEl);
+		if (steps) {
+			steps.querySelector('[aria-current]')?.removeAttribute('aria-current');
+			steps.lastElementChild.setAttribute('aria-current', 'step');
+		}
 
 		if (detail.folio && typeof event.preventDefault === 'function') {
 			event.preventDefault();

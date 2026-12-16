@@ -27,6 +27,7 @@ PHP_FILES = [
 
 JS_FILES = [
     JS_DIR / "ages-dashboard.js",
+    JS_DIR / "ages-scene.js",
     JS_DIR / "ages-thankyou-pass.js",
 ]
 
@@ -175,7 +176,7 @@ def test_seeder_defaults_pages_roles_and_classic_checkout() -> None:
     combined = entry + "\n" + seeder
 
     for expected in (
-        "Pequeños Inventores — Taller de Robótica y Creatividad (Edición Demo)",
+        "define( 'AGES_WORKSHOP_NAME', 'Pequeños Inventores' );",
         "AGES-PI-GPO-A",
         "AGES-PI-GPO-B",
         "Pequeños Inventores — Grupo A (Sabatino Matutino 9:00–12:00 h)",
@@ -226,8 +227,12 @@ def test_reservation_cron_and_grace_window() -> None:
 def test_workshop_checkout_hooks_folios_and_task4_contract() -> None:
     workshop = read_text(INCLUDES_DIR / "class-ages-workshop.php")
 
-    # Mandatory hackathon notice and non-affiliation disclaimer
-    assert "Demo pública del Hackatón México — utiliza datos ficticios y monto simbólico de $0.01 MXN real vía CoDi." in workshop
+    # Show the real charge and data warning once, before entering any information.
+    notice = "Entorno de demostración. Utiliza datos ficticios. El pago de $0.01 MXN mediante CoDi es real."
+    assert workshop.count(notice) == 1
+    assert notice in workshop.split("function render_checkout_demo_notice()", 1)[1].split("function filter_checkout_fields", 1)[0]
+    assert "Demo pública" not in workshop
+    assert "Datos de inscripción" in workshop
 
     # Direct enrollment + checkout fields + simplified billing fields
     for field in (
@@ -321,7 +326,55 @@ def test_js_node_syntax_check_and_xss_safety(js_path: pathlib.Path) -> None:
     source = read_text(js_path)
     for unsafe_sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert unsafe_sink not in source, f"Unsafe DOM sink '{unsafe_sink}' found in {js_path.name}"
-    assert "textContent" in source, f"{js_path.name} must populate dynamic fields via textContent"
+    if js_path.name != "ages-scene.js":  # The city renders no dynamic text.
+        assert "textContent" in source, f"{js_path.name} must populate dynamic fields via textContent"
+
+
+def test_workshop_city_scene() -> None:
+    workshop = read_text(INCLUDES_DIR / "class-ages-workshop.php")
+    assert 'data-scene="noon"' in workshop
+    assert 'data-ages-group="<?php echo esc_attr( $code ); ?>"' in workshop
+    assert 'class="ages-city-svg" aria-hidden="true"' in workshop
+    assert "wp_script_is( 'ages-scene', 'registered' )" in workshop
+    assert "wp_enqueue_script( 'ages-scene' )" in workshop
+    assert "ages-scene-controls" not in workshop
+    scene = read_text(JS_DIR / "ages-scene.js")
+    assert "transitionend" in scene
+    assert "offset-distance" in scene
+    assert "ages-lit" in scene
+
+
+def test_order_city_uses_order_group_outside_live_pass() -> None:
+    workshop = read_text(INCLUDES_DIR / "class-ages-workshop.php")
+    render = workshop.split("function output_enrollment_pass(", 1)[1].split(
+        "function render_admin_order_enrollment_meta(", 1
+    )[0]
+    assert "get_cart_group_info" not in render
+    assert render.index("self::resolve_order_group_info( $order )") < render.index(
+        "self::render_group_city( $group_info['group_code'] )"
+    ) < render.index('id="ages-pass-waiting"')
+    assert "class=\"ages-checkout-city no-print\"" in workshop
+    assert "'B' === $group_code ? 'evening' : 'morning'" in workshop
+
+
+def test_dashboard_summary_and_filters() -> None:
+    dashboard = read_text(INCLUDES_DIR / "class-ages-dashboard.php")
+    script = read_text(JS_DIR / "ages-dashboard.js")
+    for key in ("ages-search", "ages-group-filter", "ages-status-filter", "ages-revenue", "ages-occupancy"):
+        assert key in dashboard and key in script
+    assert "$order->get_total_refunded()" in dashboard
+    assert "$order->get_payment_method()" in dashboard
+    assert "ages-new-confirmation" in script
+
+
+def test_enrollment_steps_and_metadata() -> None:
+    entry = read_text(PLUGIN_DIR / "ages-inscripciones.php")
+    workshop = read_text(INCLUDES_DIR / "class-ages-workshop.php")
+    assert "pre_get_document_title" in entry
+    assert "assets/ages.svg" in entry
+    assert "render_steps( 1 )" in workshop
+    assert "render_steps( 2 )" in workshop
+    assert "render_steps( $is_confirmed ? 4 : 3 )" in workshop
 
 
 def test_js_contract_details() -> None:
@@ -373,7 +426,9 @@ def test_package_plugin_zip_builds_cleanly() -> None:
         "ages-inscripciones/includes/class-ages-reservation.php",
         "ages-inscripciones/includes/class-ages-workshop.php",
         "ages-inscripciones/includes/class-ages-dashboard.php",
+        "ages-inscripciones/assets/ages.svg",
         "ages-inscripciones/assets/js/ages-dashboard.js",
+        "ages-inscripciones/assets/js/ages-scene.js",
         "ages-inscripciones/assets/js/ages-thankyou-pass.js",
         "ages-inscripciones/assets/css/ages-inscripciones.css",
     }

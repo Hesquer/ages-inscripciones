@@ -73,12 +73,16 @@ class AGES_Workshop {
 	 * @return void
 	 */
 	public static function register_assets() {
-		wp_register_style(
-			'ages-inscripciones',
-			AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
-			array(),
-			AGES_INSCRIPCIONES_VERSION
-		);
+		if ( ! wp_style_is( 'ages-inscripciones', 'registered' ) ) {
+			wp_register_style(
+				'ages-inscripciones',
+				AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/css/ages-inscripciones.css',
+				array(),
+				AGES_SCENE_VERSION
+			);
+		}
+
+		self::register_scene_script();
 
 		wp_register_script(
 			'ages-thankyou-pass',
@@ -248,17 +252,303 @@ class AGES_Workshop {
 	}
 
 	/**
+	 * Vector backdrop. The skyline stretches, while the robots keep their proportions.
+	 */
+	private static function render_city(): void {
+		?>
+		<svg class="ages-city-svg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+			<defs>
+				<symbol id="ages-day" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>
+					<path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
+				</symbol>
+				<symbol id="ages-dusk" viewBox="0 0 24 24">
+					<path fill="currentColor" stroke="none" d="M10 2A10 10 0 1 0 22 15 9 9 0 0 1 10 2M17 1l1.4 4.6L23 7l-4.6 1.4L17 13l-1.4-4.6L11 7l4.6-1.4Z"/>
+				</symbol>
+				<symbol id="ages-clock" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+				</symbol>
+				<symbol id="ages-kit" viewBox="0 0 24 24">
+					<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v4"/>
+				</symbol>
+				<symbol id="ages-gear" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="3"/>
+					<path d="M10 2h4l.7 2.6 2.3 1.3 2.6-.6 2 3.4-1.9 2v2.6l1.9 2-2 3.4-2.6-.6-2.3 1.3L14 22h-4l-.7-2.6L7 18.1l-2.6.6-2-3.4 1.9-2v-2.6l-1.9-2 2-3.4 2.6.6 2.3-1.3Z"/>
+				</symbol>
+				<linearGradient id="ages-blue" x2="0" y2="1">
+					<stop stop-color="#75ccff"/><stop offset=".68" stop-color="#e2f8ff"/>
+				</linearGradient>
+				<linearGradient id="ages-gold" x1=".45" y1="0" x2=".1" y2=".7">
+					<stop stop-color="#ade8ff"/><stop offset=".6" stop-color="#fff8d1"/><stop offset="1" stop-color="#ffce89"/>
+				</linearGradient>
+				<linearGradient id="ages-indigo" x2=".06" y2="1">
+					<stop stop-color="#0f172a"/><stop offset=".38" stop-color="#1e1b4b"/>
+					<stop offset=".72" stop-color="#584fa4"/><stop offset="1" stop-color="#b77199"/>
+				</linearGradient>
+				<radialGradient id="ages-dusk-glow" cx=".88" cy=".52" r=".34">
+					<stop stop-color="#ffb462"/><stop offset="1" stop-color="#ff7289" stop-opacity="0"/>
+				</radialGradient>
+				<linearGradient id="ages-sunshine" x2="0" y2="1">
+					<stop stop-color="#fff581"/><stop offset="1" stop-color="#ffb52b"/>
+				</linearGradient>
+				<linearGradient id="ages-shell" x2=".35" y2="1">
+					<stop stop-color="#fff"/><stop offset=".6" stop-color="#f4fcff"/><stop offset="1" stop-color="#a5c7ec"/>
+				</linearGradient>
+				<linearGradient id="ages-glass" x2=".3" y2="1">
+					<stop stop-color="#285388"/><stop offset="1" stop-color="#0b1b43"/>
+				</linearGradient>
+				<pattern id="ages-stars" width="293" height="169" patternUnits="userSpaceOnUse">
+					<path fill="#fff9dc" d="M55 54l2 6 5 2-5 1-2 7-1-7-6-1 6-2ZM210 116l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+					<path stroke="#d3edff" stroke-width="3" stroke-linecap="round" d="M18 17h.1M156 120h.1M237 32h.1M96 143h.1"/>
+					<path stroke="#fff" stroke-width="1.7" stroke-linecap="round" d="M72 24h.1M133 77h.1M26 133h.1M265 86h.1M177 19h.1M289 153h.1"/>
+				</pattern>
+				<g id="ages-cloud">
+					<path d="M9 53a9 9 0 0 1 0-18h12a23 23 0 0 1 33-19 32 32 0 0 1 60 9 21 21 0 0 1 33 13h13a8 8 0 0 1 0 15Z"/>
+					<path d="M43 62h65m12 0h13" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+				</g>
+				<pattern id="ages-panes" width="27" height="54" patternUnits="userSpaceOnUse">
+					<path fill="#bbecff" d="M3 2h18v15H3zM3 29h18v15H3z"/>
+					<path fill="#fff" opacity=".5" d="M3 2h18L3 16zM3 29h18L3 43z"/>
+				</pattern>
+				<pattern id="ages-warm" width="81" height="108" patternUnits="userSpaceOnUse">
+					<path fill="#fde68a" d="M3 2h18v15H3zM30 2h18v15H30zM57 29h18v15H57zM3 56h18v15H3zM57 56h18v15H57zM30 83h18v15H30z"/>
+				</pattern>
+				<g id="ages-windows">
+					<rect x="3" y="29" width="72" height="290" rx="3"/>
+				</g>
+				<g id="ages-tower">
+					<path fill="currentColor" d="M0 320V15Q0 0 15 0h75q12 0 25 15v305Z"/>
+					<path fill="#153b7e" opacity=".3" d="M94 1l21 14v305H94Z"/>
+					<path fill="#fff" opacity=".55" d="M0 24V13Q0 0 14 0h76l9 6H16Q6 6 6 16v8Z"/>
+					<rect x="15" y="12" width="55" height="6" rx="3" fill="#fff" opacity=".7"/>
+					<use href="#ages-windows" x="9" fill="url(#ages-panes)"/>
+					<use href="#ages-windows" x="9" fill="url(#ages-warm)" class="ages-night ages-windows"/>
+				</g>
+				<g id="ages-tree">
+					<path fill="#187f91" d="M-8 1q-23-4-17-29C-20-50-15-74 0-74S20-50 25-28Q32 2-8 1"/>
+					<path fill="#44d3ae" d="M-20-5Q-37-22-9-69 11-87 13-31 13-10-20-5"/>
+					<path fill="#acf8b6" d="M-17-25Q-11-63 0-64Q-5-38-17-25"/>
+					<path stroke="#285581" stroke-width="5" stroke-linecap="round" d="M0 28V-31M0-7l10-10"/>
+				</g>
+				<g id="ages-lamp">
+					<path stroke="#193862" stroke-width="8" d="M0 0v-150"/>
+					<rect x="-10" y="-24" width="20" height="24" fill="#286294" rx="4"/>
+					<rect x="-16" y="-173" width="32" height="38" rx="12" fill="#dffaff" stroke="#285281" stroke-width="6"/>
+					<path fill="#14365e" d="M-23-161Q0-202 23-161Z"/>
+					<g class="ages-night ages-bloom">
+						<rect x="-13" y="-161" width="26" height="22" rx="7" fill="#fff4aa"/>
+						<circle cy="-152" r="36" fill="#ffd55d" opacity=".18"/>
+					</g>
+				</g>
+			</defs>
+			<g class="ages-sky">
+				<rect width="100%" height="100%" fill="url(#ages-blue)"/>
+				<rect class="ages-morning ages-dawn-sky" x="-24%" width="124%" height="100%" fill="url(#ages-gold)"/>
+				<g class="ages-night">
+					<rect width="100%" height="100%" fill="url(#ages-indigo)"/>
+					<rect class="ages-horizon" width="100%" height="100%" fill="url(#ages-dusk-glow)"/>
+					<rect class="ages-stars" width="115%" height="70%" fill="url(#ages-stars)"/>
+				</g>
+			</g>
+			<g class="ages-sun">
+				<g class="ages-orbit">
+					<circle r="75" fill="#ffed91" opacity=".12"/>
+					<circle r="54" fill="#ffef97" opacity=".24"/>
+					<path d="M0-49v8m0 82v8M-49 0h8m82 0h8M-35-35l6 6m58 58 6 6m0-70-6 6m-58 58-6 6" stroke="#fff598" stroke-width="5" stroke-linecap="round"/>
+					<circle r="33" fill="url(#ages-sunshine)" stroke="#fff6ad" stroke-width="3"/>
+					<circle class="ages-morning" r="32" fill="#ffe588"/>
+					<circle class="ages-night" r="34" fill="#ff9246"/>
+				</g>
+			</g>
+			<g class="ages-clouds" fill="currentColor">
+				<use href="#ages-cloud" x="4%" y="11%"/>
+				<use href="#ages-cloud" x="84%" y="6%"/>
+				<use href="#ages-cloud" x="18%" y="30%"/>
+				<use href="#ages-cloud" x="77%" y="34%"/>
+				<path d="M40 17q10-4 16 5 4-12 16-11M10 37q9-4 15 4 3-10 12-10" fill="none" stroke="#397bb6" stroke-width="3" stroke-linecap="round" transform="translate(250 76)"/>
+			</g>
+			<g class="ages-skyline">
+				<svg y="31%" width="100%" height="56%" viewBox="0 0 1440 460" preserveAspectRatio="none">
+					<g class="ages-skyline-back">
+						<path fill="#75bbe9" opacity=".65" d="M0 460V115h74v62h56V92h58v76h43V54h12V35h38v19h15v106h50v-46h145v150h489V95h76v58h85V79h62v45h45V47h61v88h63V78h68v382Z"/>
+						<path fill="#5796d3" opacity=".55" d="M0 460V235h156v-61h65v53h51v-84h88v101h660V134h110v108h72v-64h70v44h80V155h88v305Z"/>
+						<path stroke="#e6fbff" stroke-width="7" opacity=".45" d="M243 70v123m16-123v123m16-123v123m987-130v120m15-120v120m16-120v120"/>
+					</g>
+					<g class="ages-skyline-front">
+						<path fill="none" stroke="#3476ae" stroke-width="5" d="M45 87V22m13 50V46m1288 80V36m-18 55V64"/>
+						<path fill="#4894ce" d="M18 90V55h54v35m1240 20V86h60v24"/>
+						<path fill="#ff8659" d="M39 22a6 6 0 1 0 12 0 6 6 0 1 0-12 0M1340 36a6 6 0 1 0 12 0 6 6 0 1 0-12 0"/>
+						<use href="#ages-tower" x="-14" y="75" color="#539de0"/>
+						<use href="#ages-tower" x="1285" y="98" color="#817ed9"/>
+						<use href="#ages-tower" x="90" y="156" color="#54c6d2"/>
+						<use href="#ages-tower" x="1380" y="193" color="#3297ce"/>
+						<use href="#ages-tower" x="194" y="205" color="#6588d0"/>
+						<use href="#ages-tower" x="1180" y="208" color="#39b4ce"/>
+						<use href="#ages-tower" transform="translate(370 145) scale(.95 1.1)" color="#5898d3"/>
+						<use href="#ages-tower" transform="translate(470 230) scale(.85 .7)" color="#42b7ca"/>
+						<use href="#ages-tower" transform="translate(782 253) scale(.85 .64)" color="#7e92dc"/>
+						<use href="#ages-tower" transform="translate(953 220) scale(1.15 .75)" color="#429fd6"/>
+						<use href="#ages-lamp" x="511" y="440"/>
+						<use href="#ages-lamp" x="935" y="440"/>
+						<path d="M0 297Q204 297 409 239H1040Q1260 307 1440 293" fill="none" stroke="#3274a5" stroke-width="27"/>
+						<path d="M0 289Q204 289 409 231H1040Q1260 299 1440 285" fill="none" stroke="#bce7fa" stroke-width="12"/>
+						<path fill="#22909e" d="M0 460V350q29-51 63 13 61-47 95 18 73-85 124 0 63-60 131 0h605q64-64 119-10 88-112 155 0 58-55 95-9 14-70 53-45v143Z"/>
+						<use href="#ages-tree" transform="translate(72 410) scale(1.58)"/>
+						<use href="#ages-tree" x="225" y="415"/>
+						<use href="#ages-tree" transform="translate(1228 410) scale(1.7)"/>
+						<use href="#ages-tree" transform="translate(1416 404) scale(1.4)"/>
+						<path fill="#4abeac" d="M0 460v-50h1440v50Z"/>
+						<path stroke="#aef2d3" stroke-width="10" d="M0 424h1440"/>
+						<use href="#ages-lamp" x="32" y="442"/>
+						<use href="#ages-lamp" x="1380" y="442"/>
+					</g>
+				</svg>
+			</g>
+			<svg y="87%" width="100%" height="13%" viewBox="0 0 1440 110" preserveAspectRatio="none">
+				<path fill="#b1def5" d="M0 0h1440v110H0z"/>
+				<path stroke="#80bbdc" stroke-width="4" d="M0 12h1440M0 64h1440M150 0 0 110M370 0 265 110M555 0l-46 110M885 0l46 110M1070 0l105 110M1290 0l150 110"/>
+				<path stroke="#ddfaff" stroke-width="3" d="M0 15h1440M0 67h1440"/>
+			</svg>
+			<rect class="ages-night" width="100%" height="100%" fill="#151758" fill-opacity=".19"/>
+			<defs>
+				<g id="ages-face">
+					<rect x="-95" y="-27" width="190" height="51" rx="17" fill="currentColor" stroke="#183964" stroke-width="5"/>
+					<rect x="-81" y="-54" width="162" height="110" rx="43" fill="url(#ages-shell)" stroke="#193964" stroke-width="5"/>
+					<rect x="-67" y="-40" width="134" height="81" rx="31" fill="url(#ages-glass)" stroke="#768eb6" stroke-width="3"/>
+					<path d="M-53-10q2-16 18-17h28" stroke="white" stroke-width="6" opacity=".22" stroke-linecap="round" fill="none"/>
+					<path d="M-48 12h9m78 0h9" stroke="#ff9891" stroke-width="6" stroke-linecap="round"/>
+				</g>
+				<g id="ages-smile" fill="none" stroke="currentColor" stroke-linecap="round">
+					<path d="M-30-8V5M30-8V5" stroke-width="13"/>
+					<path d="M-10 10Q0 21 10 10" stroke-width="5"/>
+				</g>
+				<g id="ages-laugh" stroke="currentColor" stroke-linecap="round">
+					<path d="M-42 1q11-22 22 0M20 1q11-22 22 0" fill="none" stroke-width="8"/>
+					<path d="M-12 8h24C10 26-10 26-12 8Z" fill="currentColor" stroke-linejoin="round" stroke-width="3"/>
+				</g>
+				<g id="ages-wink" stroke="currentColor" stroke-linecap="round">
+					<circle cx="-28" cy="-3" r="11" fill="currentColor"/>
+					<path d="M39-10 22-3 39 3M-9 10Q0 22 13 8" stroke-linejoin="round" fill="none" stroke-width="7"/>
+				</g>
+				<g id="ages-aerial" stroke="#193964" stroke-width="5">
+					<path d="M0 0v-20"/>
+					<circle cy="-27" r="11" fill="currentColor"/>
+					<circle class="ages-night ages-bloom" cy="-27" r="10" fill="#fbbf24" stroke="none"/>
+				</g>
+				<path id="ages-leds" d="M-12-6V4M0-6V4M12-6V4" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+				<g id="ages-chassis" stroke="#193964" stroke-width="5">
+					<rect x="-54" y="-43" width="108" height="84" rx="29" fill="currentColor"/>
+					<path d="M-48 9Q-40 34 4 33T49 8Q49 39 25 39h-48Q-48 39-48 9" fill="#112556" opacity=".25" stroke="none"/>
+					<rect x="-30" y="-20" width="60" height="39" rx="11" fill="#163760"/>
+					<use href="#ages-leds" color="#6fe6ff"/>
+					<use class="ages-night ages-panel-glow" href="#ages-leds" color="#bcffff"/>
+				</g>
+				<g id="ages-hand" stroke="#193964" stroke-width="5" stroke-linejoin="round">
+					<rect x="-12" y="-6" width="24" height="51" rx="10" fill="url(#ages-shell)"/>
+					<path fill="currentColor" d="M-10 0a23 23 0 0 1 0-42v20q10 7 20 0v-20A23 23 0 0 1 10 0Z"/>
+				</g>
+			</defs>
+			<g class="ages-robots">
+				<g class="ages-rover">
+					<svg y="48%" width="20%" height="45%" viewBox="0 0 300 320" preserveAspectRatio="xMidYMax meet" color="#ffac29">
+						<ellipse cx="150" cy="292" rx="110" ry="15" fill="#1d437c" opacity=".28"/>
+						<g transform="translate(143 213)">
+							<rect x="-71" y="26" width="142" height="54" rx="27" fill="#122b4f"/>
+							<g fill="#7897be" stroke="#345580" stroke-width="7">
+								<circle cx="-42" cy="53" r="17"/><circle cy="53" r="17"/><circle cx="42" cy="53" r="17"/>
+							</g>
+							<use href="#ages-hand" transform="translate(-75 23) rotate(204)"/>
+							<use href="#ages-hand" transform="translate(91 -42) rotate(35)"/>
+							<use href="#ages-chassis"/>
+							<g transform="translate(0 -91) rotate(-7)">
+								<use href="#ages-aerial" y="-54"/>
+								<use href="#ages-face"/>
+								<use href="#ages-smile" color="#78edff"/>
+								<use href="#ages-smile" class="ages-night ages-robot-lights"/>
+							</g>
+							<path d="M110-112l11-13m-3 30 18-3" stroke="#fff6bd" stroke-width="7" stroke-linecap="round"/>
+						</g>
+					</svg>
+				</g>
+				<g class="ages-flyer">
+					<svg x="80%" y="48%" width="20%" height="45%" viewBox="0 0 300 320" preserveAspectRatio="xMidYMax meet" color="#a895ff">
+						<ellipse cx="153" cy="292" rx="88" ry="12" fill="#1d437c" opacity=".24"/>
+						<g class="ages-hover-bot" transform="translate(150 196) rotate(7)">
+							<path d="M-25 41Q-26 67 0 88 28 64 25 41Z" fill="#48d4ff"/>
+							<path d="M-14 41Q-14 60 0 70 14 60 14 41Z" fill="#e6ffff"/>
+							<rect x="-31" y="26" width="62" height="23" rx="9" fill="#6581b9" stroke="#193964" stroke-width="5"/>
+							<use href="#ages-hand" transform="translate(-88 -32) rotate(-44)"/>
+							<use href="#ages-hand" transform="translate(79 17) rotate(127)"/>
+							<use href="#ages-chassis"/>
+							<g transform="translate(0 -85)">
+								<use href="#ages-aerial" transform="translate(-43 -42) rotate(-22)"/>
+								<use href="#ages-aerial" transform="translate(43 -42) rotate(22)"/>
+								<use href="#ages-face"/>
+								<use href="#ages-laugh" color="#78edff"/>
+								<use href="#ages-laugh" class="ages-night ages-robot-lights"/>
+								<path d="M-53-42Q-48-69 0-69T53-42Z" fill="currentColor" stroke="#193964" stroke-width="5"/>
+							</g>
+						</g>
+					</svg>
+				</g>
+				<g class="ages-drone">
+					<svg x="73%" y="10%" width="10%" height="17%" viewBox="0 0 230 200" color="#40e1bd">
+						<g class="ages-hover-drone" transform="translate(115 111) rotate(9)">
+							<path d="M0-48v-30" stroke="#295475" stroke-width="8"/>
+							<path class="ages-propeller" fill="currentColor" stroke="#193964" stroke-width="4" d="M0-78C-91-116-95-52 0-78 95-52 91-116 0-78Z"/>
+							<use href="#ages-face"/>
+							<use href="#ages-wink" color="#78edff"/>
+							<use href="#ages-wink" class="ages-night ages-robot-lights"/>
+							<path d="M-36 66v11M0 66v17m36-17v11" stroke="white" stroke-width="6" stroke-linecap="round"/>
+						</g>
+					</svg>
+				</g>
+			</g>
+		</svg>
+		<?php
+	}
+
+	/** Keep the selected scene outside the payment and pass panels that change live. */
+	private static function render_group_city( string $group_code ): void {
+		if ( ! in_array( $group_code, array( 'A', 'B' ), true ) ) {
+			return;
+		}
+
+		wp_enqueue_script( 'ages-scene' );
+		?>
+		<div class="ages-checkout-city no-print" data-scene="<?php echo 'B' === $group_code ? 'evening' : 'morning'; ?>" aria-hidden="true">
+			<?php self::render_city(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Block themes can render the shortcode before wp_enqueue_scripts.
+	 */
+	private static function register_scene_script(): void {
+		if ( ! wp_script_is( 'ages-scene', 'registered' ) ) {
+			wp_register_script(
+				'ages-scene',
+				AGES_INSCRIPCIONES_PLUGIN_URL . 'assets/js/ages-scene.js',
+				array(),
+				AGES_SCENE_VERSION,
+				true
+			);
+		}
+	}
+
+	/**
 	 * Render the [ages_taller] landing page with live seat availability and direct enrollment buttons.
 	 *
 	 * @return string HTML markup.
 	 */
 	public static function render_workshop_landing(): string {
+		self::register_scene_script();
+		wp_enqueue_script( 'ages-scene' );
 		wp_enqueue_style( 'ages-inscripciones' );
 
-		$defs        = AGES_Seeder::get_group_definitions();
-		$taller_url  = get_permalink() ?: home_url( '/pequenos-inventores/' );
-		$tablero_id  = absint( get_option( 'ages_tablero_page_id', 0 ) );
-		$tablero_url = $tablero_id > 0 ? get_permalink( $tablero_id ) : home_url( '/tablero-ages/' );
+		$defs       = AGES_Seeder::get_group_definitions();
+		$taller_url = get_permalink() ?: home_url( '/pequenos-inventores/' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Fixed key lookup for error display.
 		$error_key     = isset( $_GET['ages_error'] ) ? sanitize_key( wp_unslash( $_GET['ages_error'] ) ) : '';
@@ -273,23 +563,13 @@ class AGES_Workshop {
 
 		ob_start();
 		?>
-		<div class="ages-wrap ages-landing">
-			<header class="ages-hero ages-hero--branded">
-				<div class="ages-hero-top">
-					<span class="ages-eyebrow"><?php esc_html_e( 'Hackatón México 2026 · Inscripciones Instantáneas con CoDi', 'ages-inscripciones' ); ?></span>
-					<span class="ages-hero-demo-pill"><?php esc_html_e( 'Demo pública · Datos ficticios · $0.01 MXN real', 'ages-inscripciones' ); ?></span>
-				</div>
-				<h1 class="ages-title"><?php echo esc_html( AGES_WORKSHOP_NAME ); ?></h1>
-				<p class="ages-subtitle">
-					<?php esc_html_e( 'Elige tu grupo, paga $0.01 MXN real vía QR o Notificación Push CoDi sin crear cuenta y recibe al instante tu folio único y pase imprimible.', 'ages-inscripciones' ); ?>
-				</p>
-				<div class="ages-hero-pills" aria-label="<?php esc_attr_e( 'Beneficios del registro con CoDi', 'ages-inscripciones' ); ?>">
-					<span class="ages-hero-pill"><?php esc_html_e( '✓ 0% comisión CoDi', 'ages-inscripciones' ); ?></span>
-					<span class="ages-hero-pill"><?php esc_html_e( '✓ Reserva temporal 10 min', 'ages-inscripciones' ); ?></span>
-					<span class="ages-hero-pill"><?php esc_html_e( '✓ Folio y kit confirmados al instante', 'ages-inscripciones' ); ?></span>
-				</div>
+		<div class="ages-wrap ages-landing" data-scene="noon">
+			<?php self::render_city(); ?>
+			<header class="ages-hero">
+				<h1 class="ages-title"><?php esc_html_e( 'Pequeños Inventores', 'ages-inscripciones' ); ?></h1>
+				<p class="ages-subtitle"><?php esc_html_e( 'Taller de robótica y creatividad para niñas y niños de 6 a 12 años', 'ages-inscripciones' ); ?></p>
+				<?php self::render_steps( 1 ); ?>
 			</header>
-
 			<?php if ( '' !== $error_message ) : ?>
 				<div class="ages-alert ages-alert--error" role="alert">
 					<?php echo esc_html( $error_message ); ?>
@@ -313,75 +593,55 @@ class AGES_Workshop {
 					$kit_name   = ( $product instanceof WC_Product && '' !== (string) $product->get_meta( '_ages_kit_name', true ) )
 						? (string) $product->get_meta( '_ages_kit_name', true )
 						: (string) $def['kit_name'];
-					$ref_price  = ( $product instanceof WC_Product && '' !== (string) $product->get_meta( '_ages_regular_ref_price', true ) )
-						? (string) $product->get_meta( '_ages_regular_ref_price', true )
-						: (string) $def['ref_price'];
 					?>
-					<article class="ages-card ages-group-card">
+					<article class="ages-card ages-group-card" data-ages-group="<?php echo esc_attr( $code ); ?>"<?php if ( ! $available ) : ?> tabindex="0"<?php endif; ?>>
 						<div class="ages-group-card-head">
-							<span class="ages-badge ages-badge--group">
-								<?php
-								printf(
-									/* translators: %s: Group code A or B */
-									esc_html__( 'Grupo %s', 'ages-inscripciones' ),
-									esc_html( $code )
-								);
-								?>
+							<span class="ages-shift-icon" aria-hidden="true">
+								<svg><use href="<?php echo 'A' === $code ? '#ages-day' : '#ages-dusk'; ?>"/></svg>
 							</span>
+							<h2 class="ages-group-title">
+								<?php
+								/* translators: %s: Group code A or B. */
+								printf( esc_html__( 'Grupo %s', 'ages-inscripciones' ), esc_html( $code ) );
+								?>
+								<small><?php echo 'A' === $code ? esc_html__( 'Turno matutino', 'ages-inscripciones' ) : esc_html__( 'Turno vespertino', 'ages-inscripciones' ); ?></small>
+							</h2>
 							<span class="ages-badge <?php echo $available > 0 ? 'ages-badge--available' : 'ages-badge--full'; ?>">
 								<?php
 								if ( $available > 0 ) {
-									printf(
-										/* translators: 1: available seats, 2: total capacity */
-										esc_html__( '%1$d de %2$d lugares disponibles', 'ages-inscripciones' ),
-										absint( $available ),
-										absint( $capacity )
-									);
+									/* translators: %d: available seats. */
+									printf( esc_html( _n( '%d lugar libre', '%d lugares libres', $available, 'ages-inscripciones' ) ), absint( $available ) );
 								} else {
-									esc_html_e( 'Cupo lleno (0 disponibles)', 'ages-inscripciones' );
+									esc_html_e( 'Cupo lleno', 'ages-inscripciones' );
 								}
 								?>
 							</span>
 						</div>
 
-						<h2 class="ages-group-title"><?php echo esc_html( (string) $def['name'] ); ?></h2>
-						<p class="ages-group-desc"><?php echo esc_html( (string) $def['description'] ); ?></p>
+						<div class="ages-specs">
+							<p>
+								<svg aria-hidden="true"><use href="#ages-clock"/></svg>
+								<?php echo esc_html( $schedule ); ?>
+							</p>
+							<p>
+								<svg aria-hidden="true"><use href="#ages-kit"/></svg>
+								<?php echo esc_html( $kit_name ); ?>
+							</p>
+							<p>
+								<svg aria-hidden="true"><use href="#ages-gear"/></svg>
+								<?php echo 'A' === $code ? esc_html__( 'Electrónica y construcción de prototipos', 'ages-inscripciones' ) : esc_html__( 'Sensores y retos de robótica en equipo', 'ages-inscripciones' ); ?>
+							</p>
+						</div>
 
-						<dl class="ages-specs">
-							<div class="ages-spec-row">
-								<dt><?php esc_html_e( 'Horario', 'ages-inscripciones' ); ?></dt>
-								<dd><?php echo esc_html( $schedule ); ?></dd>
-							</div>
-							<div class="ages-spec-row">
-								<dt><?php esc_html_e( 'Kit incluido', 'ages-inscripciones' ); ?></dt>
-								<dd><?php echo esc_html( $kit_name ); ?></dd>
-							</div>
-							<div class="ages-spec-row">
-								<dt><?php esc_html_e( 'Edades', 'ages-inscripciones' ); ?></dt>
-								<dd><?php esc_html_e( '6 a 12 años', 'ages-inscripciones' ); ?></dd>
-							</div>
-						</dl>
-
-						<div class="ages-progress-wrap" aria-label="<?php esc_attr_e( 'Ocupación del grupo', 'ages-inscripciones' ); ?>">
+						<div class="ages-progress-wrap" role="meter" aria-valuemin="0" aria-valuemax="<?php echo absint( $capacity ); ?>" aria-valuenow="<?php echo absint( $occupied ); ?>" aria-label="<?php esc_attr_e( 'Ocupación del grupo', 'ages-inscripciones' ); ?>">
 							<div class="ages-progress-track">
 								<div class="ages-progress-fill" style="width: <?php echo esc_attr( (string) $pct ); ?>%;"></div>
 							</div>
-							<span class="ages-progress-caption">
-								<?php
-								printf(
-									/* translators: 1: occupied seats, 2: capacity */
-									esc_html__( '%1$d / %2$d lugares reservados o confirmados', 'ages-inscripciones' ),
-									absint( $occupied ),
-									absint( $capacity )
-								);
-								?>
-							</span>
 						</div>
 
 						<div class="ages-price-box">
-							<del class="ages-price-ref">$<?php echo esc_html( $ref_price ); ?> MXN</del>
 							<strong class="ages-price-demo">$<?php echo esc_html( AGES_DEMO_PRICE ); ?> MXN</strong>
-							<span class="ages-price-tag"><?php esc_html_e( '(Modo Demo Hackatón)', 'ages-inscripciones' ); ?></span>
+							<span class="ages-price-tag"><?php esc_html_e( 'Pago seguro con CoDi', 'ages-inscripciones' ); ?></span>
 						</div>
 
 						<div class="ages-card-actions">
@@ -394,6 +654,7 @@ class AGES_Workshop {
 										esc_html( $code )
 									);
 									?>
+									<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
 								</a>
 							<?php else : ?>
 								<button type="button" class="ages-btn ages-btn--disabled" disabled>
@@ -406,11 +667,7 @@ class AGES_Workshop {
 			</div>
 
 			<footer class="ages-landing-footer">
-				<p class="ages-staff-link">
-					<a href="<?php echo esc_url( (string) $tablero_url ); ?>">
-						<?php esc_html_e( 'Ir al Tablero de Operaciones AGES (Personal y Revisores) →', 'ages-inscripciones' ); ?>
-					</a>
-				</p>
+				<p><?php esc_html_e( 'Reserva por 10 minutos y paga con CoDi por QR o notificación. Recibirás tu folio y pase imprimible.', 'ages-inscripciones' ); ?></p>
 			</footer>
 		</div>
 		<?php
@@ -501,7 +758,7 @@ class AGES_Workshop {
 		}
 
 		if ( $qty > 1 ) {
-			wc_add_notice( __( 'Solo puedes inscribir 1 lugar por pedido en esta demo.', 'ages-inscripciones' ), 'error' );
+			wc_add_notice( __( 'Solo puedes inscribir 1 lugar por pedido.', 'ages-inscripciones' ), 'error' );
 			return false;
 		}
 
@@ -513,8 +770,22 @@ class AGES_Workshop {
 		return true;
 	}
 
+	private static function render_steps( int $step ): void {
+		$labels = array( 1 => 'Grupo', 'Inscripción', 'Pago', 'Pase' );
+		?>
+		<ol class="ages-steps no-print" aria-label="Progreso de inscripción">
+			<?php foreach ( $labels as $number => $label ) : ?>
+				<li <?php echo $number === $step ? 'aria-current="step"' : ''; ?>>
+					<span aria-hidden="true"><?php echo absint( $number ); ?></span>
+					<?php echo esc_html( $label ); ?>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php
+	}
+
 	/**
-	 * Display the mandatory hackathon demo privacy & $0.01 notice above Classic Checkout.
+	 * Show the selected group and the single demo notice before the form.
 	 *
 	 * @return void
 	 */
@@ -523,25 +794,20 @@ class AGES_Workshop {
 			return;
 		}
 		$group_info = self::get_cart_group_info();
+		self::render_group_city( $group_info['group_code'] );
 		?>
-		<div class="ages-demo-banner ages-checkout-banner" role="note">
-			<p>
-				<strong><?php esc_html_e( 'Pequeños Inventores:', 'ages-inscripciones' ); ?></strong>
-				<?php esc_html_e( 'Demo pública del Hackatón México — utiliza datos ficticios y monto simbólico de $0.01 MXN real vía CoDi.', 'ages-inscripciones' ); ?>
-			</p>
-			<?php if ( '' !== $group_info['group_name'] ) : ?>
-				<p class="ages-checkout-summary">
+		<div class="ages-checkout-banner" role="note">
+			<?php self::render_steps( 2 ); ?>
+			<a class="ages-change-group" href="<?php echo esc_url( get_permalink( absint( get_option( 'ages_taller_page_id' ) ) ) ?: home_url( '/' ) ); ?>">Cambiar grupo</a>
+			<?php if ( '' !== $group_info['group_code'] ) : ?>
+				<strong>
 					<?php
-					printf(
-						/* translators: 1: group name, 2: schedule, 3: kit name */
-						esc_html__( 'Grupo seleccionado: %1$s · %2$s · Incluye: %3$s', 'ages-inscripciones' ),
-						esc_html( $group_info['group_name'] ),
-						esc_html( $group_info['schedule'] ),
-						esc_html( $group_info['kit_name'] )
-					);
+					/* translators: 1: group code, 2: schedule. */
+					printf( esc_html__( 'Grupo %1$s · %2$s', 'ages-inscripciones' ), esc_html( $group_info['group_code'] ), esc_html( $group_info['schedule'] ) );
 					?>
-				</p>
+				</strong>
 			<?php endif; ?>
+			<p><?php esc_html_e( 'Entorno de demostración. Utiliza datos ficticios. El pago de $0.01 MXN mediante CoDi es real.', 'ages-inscripciones' ); ?></p>
 		</div>
 		<?php
 	}
@@ -581,8 +847,8 @@ class AGES_Workshop {
 
 		if ( isset( $fields['billing']['billing_email'] ) ) {
 			$fields['billing']['billing_email']['required']    = false;
-			$fields['billing']['billing_email']['label']       = __( 'Correo electrónico (ficticio)', 'ages-inscripciones' );
-			$fields['billing']['billing_email']['placeholder'] = 'familia.demo@ejemplo.mx';
+			$fields['billing']['billing_email']['label']       = __( 'Correo electrónico', 'ages-inscripciones' );
+			$fields['billing']['billing_email']['placeholder'] = 'familia@ejemplo.mx';
 			$fields['billing']['billing_email']['priority']    = 10;
 		}
 
@@ -670,14 +936,14 @@ class AGES_Workshop {
 	}
 
 	/**
-	 * Provide clean Spanish privacy notice on workshop checkout (avoiding mixed English defaults).
+	 * Keep the privacy link without repeating the notice above the form.
 	 *
 	 * @param string $text Existing WooCommerce privacy text.
 	 * @return string
 	 */
 	public static function filter_privacy_policy_text( string $text, string $type = 'checkout' ): string {
 		if ( 'checkout' === $type && self::cart_has_workshop_product() ) {
-			return __( 'Demo pública del Hackatón México: usa únicamente datos ficticios. Al continuar, se generará un cobro real simbólico de $0.01 MXN vía CoDi.', 'ages-inscripciones' );
+			return get_the_privacy_policy_link();
 		}
 		return $text;
 	}
@@ -690,7 +956,7 @@ class AGES_Workshop {
 	 */
 	public static function filter_order_button_text( string $text ): string {
 		if ( self::cart_has_workshop_product() ) {
-			return __( 'Generar cobro CoDi ($0.01 MXN)', 'ages-inscripciones' );
+			return __( 'Pagar $0.01 MXN con CoDi', 'ages-inscripciones' );
 		}
 		return $text;
 	}
@@ -707,10 +973,7 @@ class AGES_Workshop {
 		}
 		?>
 		<div id="ages-enrollment-checkout-fields" class="ages-checkout-section">
-			<h3><?php esc_html_e( 'Datos ficticios de la inscripción (Pequeños Inventores)', 'ages-inscripciones' ); ?></h3>
-			<p class="ages-checkout-hint">
-				<?php esc_html_e( 'Para cuidar tu privacidad en esta demo pública, usa nombres ficticios.', 'ages-inscripciones' ); ?>
-			</p>
+			<h3><?php esc_html_e( 'Datos de inscripción', 'ages-inscripciones' ); ?></h3>
 			<?php
 			woocommerce_form_field(
 				'ages_tutor_name',
@@ -729,7 +992,7 @@ class AGES_Workshop {
 				array(
 					'type'        => 'text',
 					'class'       => array( 'form-row-first' ),
-					'label'       => __( 'Nombre del pequeño inventor', 'ages-inscripciones' ),
+					'label'       => __( 'Nombre del participante', 'ages-inscripciones' ),
 					'placeholder' => __( 'Ej. Mateo Hernández', 'ages-inscripciones' ),
 					'required'    => true,
 				),
@@ -741,7 +1004,7 @@ class AGES_Workshop {
 				array(
 					'type'              => 'number',
 					'class'             => array( 'form-row-last' ),
-					'label'             => __( 'Edad del niño/a (6–12 años)', 'ages-inscripciones' ),
+					'label'             => __( 'Edad (6–12 años)', 'ages-inscripciones' ),
 					'placeholder'       => '9',
 					'required'          => true,
 					'custom_attributes' => array(
@@ -759,7 +1022,7 @@ class AGES_Workshop {
 					'type'        => 'textarea',
 					'class'       => array( 'form-row-wide' ),
 					'label'       => __( 'Alergias o notas', 'ages-inscripciones' ),
-					'placeholder' => __( 'Ej. Ninguna (dato ficticio)', 'ages-inscripciones' ),
+					'placeholder' => __( 'Ej. Ninguna', 'ages-inscripciones' ),
 					'required'    => false,
 				),
 				$checkout instanceof WC_Checkout ? $checkout->get_value( 'ages_notes' ) : ''
@@ -787,11 +1050,11 @@ class AGES_Workshop {
 		$child_age_raw = isset( $_POST['ages_child_age'] ) ? wp_unslash( $_POST['ages_child_age'] ) : '';
 
 		if ( '' === trim( $tutor_name ) ) {
-			wc_add_notice( __( 'Ingresa el nombre de padre/madre o tutor (puede ser ficticio).', 'ages-inscripciones' ), 'error' );
+			wc_add_notice( __( 'Ingresa el nombre de padre/madre o tutor.', 'ages-inscripciones' ), 'error' );
 		}
 
 		if ( '' === trim( $child_name ) ) {
-			wc_add_notice( __( 'Ingresa el nombre del pequeño inventor (puede ser ficticio).', 'ages-inscripciones' ), 'error' );
+			wc_add_notice( __( 'Ingresa el nombre del pequeño inventor.', 'ages-inscripciones' ), 'error' );
 		}
 
 		$child_age = is_numeric( $child_age_raw ) ? (int) $child_age_raw : 0;
@@ -1122,8 +1385,10 @@ class AGES_Workshop {
 		$child_age    = (string) $order->get_meta( '_ages_child_age', true );
 		$taller_id    = absint( get_option( 'ages_taller_page_id', 0 ) );
 		$taller_url   = $taller_id > 0 ? get_permalink( $taller_id ) : home_url( '/pequenos-inventores/' );
+		self::render_group_city( $group_info['group_code'] );
 		?>
 		<div class="ages-wrap ages-thankyou-section">
+			<?php self::render_steps( $is_confirmed ? 4 : 3 ); ?>
 			<div
 				id="ages-pass-waiting"
 				class="ages-alert ages-alert--info"
