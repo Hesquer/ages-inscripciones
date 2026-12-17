@@ -15,7 +15,7 @@
 	var kitEl = document.getElementById('ages-pass-kit');
 
 	const steps = passEl?.closest('.ages-thankyou-section')?.querySelector('.ages-steps');
-	const confirmation = passEl?.closest('.woocommerce-order');
+	const confirmation = passEl?.closest('.woocommerce-order') || passEl?.closest('main.wp-block-group');
 	if (steps && confirmation) {
 		confirmation.prepend(steps);
 	}

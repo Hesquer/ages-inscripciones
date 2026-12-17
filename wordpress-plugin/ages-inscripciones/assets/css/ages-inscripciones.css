@@ -1233,14 +1233,31 @@ body.ages-page-checkout #place_order:hover {
 
 /* 5. Thank-You Enrollment Pass */
 @media screen {
-	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city) {
+	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city),
+	body.ages-page-checkout.woocommerce-order-received main.wp-block-group:has(.ages-checkout-city):not(:has(.woocommerce-order)) {
 		box-sizing: border-box;
-		max-width: min(70vw, 880px);
-		margin: 138px auto 32px;
+		max-width: min(calc(100% - 24px), 70vw, 880px);
+		margin: 138px auto 32px !important;
 		background: #fff;
+		color: #0f172a;
 		border-radius: 16px;
-		padding: clamp(16px, 2vw, 32px);
+		padding: clamp(18px, 2.2vw, 32px) !important;
 		box-shadow: 0 8px 24px #102c5326;
+	}
+
+	body.ages-page-checkout :is(.woocommerce-order, main.wp-block-group) > .ages-steps {
+		max-width: 620px !important;
+		margin: 0 auto 20px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid #dde6f3;
+	}
+
+	body.ages-page-checkout.woocommerce-order-received main.wp-block-group:has(.ages-checkout-city) .wp-block-woocommerce-order-confirmation-status h1 {
+		margin-top: 0;
+	}
+
+	body.ages-page-checkout.woocommerce-order-received main.wp-block-group:has(.ages-checkout-city) .wc-block-order-confirmation-address-wrapper:not(:has(address)) {
+		display: none;
 	}
 
 	.woocommerce-MyAccount-navigation:has(~ .woocommerce-MyAccount-content .ages-checkout-city) {
@@ -1255,9 +1272,10 @@ body.ages-page-checkout #place_order:hover {
 }
 
 @media screen and (max-width: 960px) {
-	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city) {
-		max-width: 100%;
-		margin-top: 320px;
+	body.ages-page-checkout :is(.woocommerce-order, .woocommerce-MyAccount-content):has(> .ages-checkout-city),
+	body.ages-page-checkout.woocommerce-order-received main.wp-block-group:has(.ages-checkout-city):not(:has(.woocommerce-order)) {
+		max-width: calc(100% - 24px);
+		margin-top: 320px !important;
 	}
 	.ages-thankyou-section .ages-pass-card { padding: 14px; }
 	.ages-thankyou-section .ages-pass-actions .ages-btn { white-space: normal; }

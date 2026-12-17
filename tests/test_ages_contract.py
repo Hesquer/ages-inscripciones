@@ -377,6 +377,26 @@ def test_enrollment_steps_and_metadata() -> None:
     assert "render_steps( $is_confirmed ? 4 : 3 )" in workshop
 
 
+def test_block_theme_order_confirmation_card_and_steps_support() -> None:
+    css = read_text(CSS_DIR / "ages-inscripciones.css")
+    pass_js = read_text(JS_DIR / "ages-thankyou-pass.js")
+
+    # Block-theme WooCommerce order-received renders blocks directly inside main.wp-block-group
+    # without a classic .woocommerce-order wrapper; CSS must paint a solid card surface so
+    # text and summary tables never blend into the fixed Robot City backdrop.
+    block_selector = (
+        "body.ages-page-checkout.woocommerce-order-received "
+        "main.wp-block-group:has(.ages-checkout-city):not(:has(.woocommerce-order))"
+    )
+    assert block_selector in css, "Missing block-theme order-received card selector in CSS"
+    assert css.count(block_selector) >= 2, (
+        "Expected both desktop and <=960px mobile rules for block-theme order-received card"
+    )
+    assert "main.wp-block-group" in pass_js, (
+        "ages-thankyou-pass.js must hoist .ages-steps into main.wp-block-group on block themes"
+    )
+
+
 def test_js_contract_details() -> None:
     dash_js = read_text(JS_DIR / "ages-dashboard.js")
     assert "X-WP-Nonce" in dash_js
